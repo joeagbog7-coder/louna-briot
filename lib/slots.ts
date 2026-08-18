@@ -2,6 +2,13 @@ import { prisma } from "./prisma";
 import { ensureSchema } from "./schema";
 
 export function makeSlots(date: Date) {
+  // Pas de rendez-vous le lundi ni le mardi
+  const day = date.getDay();
+
+  if (day === 1 || day === 2) {
+    return [];
+  }
+
   const times: [number, number][] = [
     [9, 30],
     [13, 30],
