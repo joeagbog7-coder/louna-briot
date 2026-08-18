@@ -56,7 +56,16 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="hero-photo" />
+        {/* PHOTO PRINCIPALE */}
+        <div
+          className="hero-photo"
+          style={{
+            backgroundImage: "url('/braid-by-joelle.jpg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
       </section>
 
       {/* ======================================================
