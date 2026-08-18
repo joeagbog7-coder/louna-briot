@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  customerName      String
+  customerPhone     String?
+  instagram         String?
+  dateTime          DateTime
+
+  status            BookingStatus @default(PENDING_DM)
+
+  service           String?
+  agreedPrice       Float?
+  durationMinutes   Int?
+  notes             String?
+
+  customerConfirmedAt DateTime?
+
+  depositAmount     Float         @default(15)
+  paymentStatus     PaymentStatus @default(NOT_STARTED)
+  paymentDeadline   DateTime?
+  paymentVerificationDeadline DateTime?
+  paidAt            DateTime?
+  paymentReportedAt DateTime?
+  confirmedAt       DateTime?
+
+  expiresAt         DateTime?
+  reminderSentAt    DateTime?
+
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([dateTime])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([paymentDeadline])
+}
+
+enum BookingStatus {
+  PENDING_DM
+  PENDING_CONFIRMATION
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  NOT_STARTED
+  PENDING
+  PAID
+  EXPIRED
+}

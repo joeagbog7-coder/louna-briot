@@ -1,0 +1,1009 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Booking = {
+  id: string;
+  customerName: string;
+  customerPhone?: string | null;
+  instagram?: string | null;
+  dateTime: string;
+  status: string;
+  service?: string | null;
+  agreedPrice?: number | null;
+  durationMinutes?: number | null;
+  notes?: string | null;
+
+  depositAmount?: number | null;
+  paymentStatus?: string | null;
+  paymentDeadline?: string | null;
+  paymentReportedAt?: string | null;
+  paymentVerificationDeadline?: string | null;
+  paidAt?: string | null;
+  confirmedAt?: string | null;
+};
+
+export default function Client({
+  initial,
+}: {
+  initial: Booking[];
+}) {
+  const [bookings, setBookings] = useState(initial);
+  const [loading, setLoading] = useState<string | null>(null);
+
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const lastKnownPaymentIds = useRef<string[]>(
+    initial
+      .filter(
+        (b) =>
+          b.paymentReportedAt &&
+          b.paymentStatus !== "PAID" &&
+          b.status !== "CANCELLED" &&
+          b.status !== "EXPIRED"
+      )
+      .map((b) => b.id)
+  );
+
+  const [details, setDetails] = useState<
+    Record<
+      string,
+      {
+        service: string;
+        price: string;
+        notes: string;
+      }
+    >
+  >({});
+
+  /*
+   * ============================================================
+   * ACTUALISATION AUTOMATIQUE
+   * ============================================================
+   */
+
+  useEffect(() => {
+    const refreshBookings = async () => {
+      try {
+        const response = await fetch("/api/admin/bookings", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        if (!Array.isArray(data)) return;
+
+        const pendingPayments = data.filter(
+          (b: Booking) =>
+            b.paymentReportedAt &&
+            b.paymentStatus !== "PAID" &&
+            b.status !== "CANCELLED" &&
+            b.status !== "EXPIRED"
+        );
+
+        const currentIds = pendingPayments.map((b: Booking) => b.id);
+
+        const newPayment = pendingPayments.find(
+          (b: Booking) => !lastKnownPaymentIds.current.includes(b.id)
+        );
+
+        if (newPayment) {
+          if (
+            typeof window !== "undefined" &&
+            "Notification" in window &&
+            Notification.permission === "granted"
+          ) {
+            new Notification("🔔 Nouvel acompte à vérifier", {
+              body: `${newPayment.customerName} — ${
+                newPayment.service || "Prestation"
+              } — ${newPayment.depositAmount ?? 15} €`,
+              tag: `payment-${newPayment.id}`,
+            });
+          }
+
+          document.title = "🔔 Nouvel acompte — Braid by Joelle";
+
+          window.setTimeout(() => {
+            document.title = "Braid by Joelle — Admin";
+          }, 6000);
+        }
+
+        lastKnownPaymentIds.current = currentIds;
+        setBookings(data);
+      } catch {
+        // Erreur ignorée pendant l'actualisation automatique.
+      }
+    };
+
+    refreshBookings();
+
+    const interval = setInterval(refreshBookings, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
+      setNotificationsEnabled(true);
+    }
+  }, []);
+
+  async function enableNotifications() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      alert("Ton navigateur ne prend pas en charge les notifications.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+      setNotificationsEnabled(true);
+
+      new Notification("🔔 Notifications activées", {
+        body: "Tu seras prévenue lorsqu'un acompte sera signalé.",
+      });
+    } else {
+      setNotificationsEnabled(false);
+      alert(
+        "Les notifications ont été refusées. La notification apparaîtra quand même dans l'espace admin."
+      );
+    }
+  }
+
+
+  /*
+   * ============================================================
+   * DÉTAILS
+   * ============================================================
+   */
+
+  function getDetails(b: Booking) {
+    return (
+      details[b.id] || {
+        service: b.service || "",
+        price:
+          b.agreedPrice !== null &&
+          b.agreedPrice !== undefined
+            ? String(b.agreedPrice)
+            : "",
+        notes: b.notes || "",
+      }
+    );
+  }
+
+  function updateDetails(
+    id: string,
+    field: "service" | "price" | "notes",
+    value: string
+  ) {
+    const booking = bookings.find((b) => b.id === id);
+
+    if (!booking) return;
+
+    setDetails((prev) => ({
+      ...prev,
+      [id]: {
+        ...getDetails(booking),
+        [field]: value,
+      },
+    }));
+  }
+
+  /*
+   * ============================================================
+   * ENREGISTRER PRESTATION + PRIX
+   * ============================================================
+   */
+
+  async function saveDetails(b: Booking) {
+    const d = getDetails(b);
+
+    if (!d.service.trim()) {
+      alert("Renseigne la prestation.");
+      return;
+    }
+
+    if (!d.price || Number(d.price) < 0) {
+      alert("Renseigne un prix valide.");
+      return;
+    }
+
+    setLoading(b.id);
+
+    try {
+      const response = await fetch(`/api/bookings/${b.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "set_details",
+          service: d.service,
+          agreedPrice: Number(d.price),
+          notes: d.notes,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || "Impossible d'enregistrer.");
+        return;
+      }
+
+      setBookings((current) =>
+        current.map((item) =>
+          item.id === b.id ? data : item
+        )
+      );
+
+      alert("Prestation et prix enregistrés.");
+    } catch {
+      alert("Erreur de connexion.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  /*
+   * ============================================================
+   * CONFIRMER LE PAIEMENT
+   * ============================================================
+   */
+
+  async function confirmPayment(b: Booking) {
+    if (
+      !confirm(
+        "Tu as bien vérifié ton compte bancaire et reçu l'acompte de 15 € ?"
+      )
+    ) {
+      return;
+    }
+
+    setLoading(b.id);
+
+    try {
+      const response = await fetch(`/api/bookings/${b.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "confirm_payment",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(
+          data.error ||
+            "Impossible de confirmer le paiement."
+        );
+        return;
+      }
+
+      setBookings((current) =>
+        current.map((item) =>
+          item.id === b.id ? data : item
+        )
+      );
+    } catch {
+      alert("Erreur de connexion.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  /*
+   * ============================================================
+   * ANNULER
+   * ============================================================
+   */
+
+  async function cancelBooking(b: Booking) {
+    if (!confirm("Annuler cette réservation ?")) {
+      return;
+    }
+
+    setLoading(b.id);
+
+    try {
+      const response = await fetch(`/api/bookings/${b.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "admin_cancel",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || "Impossible d'annuler.");
+        return;
+      }
+
+      setBookings((current) =>
+        current.map((item) =>
+          item.id === b.id ? data : item
+        )
+      );
+    } catch {
+      alert("Erreur de connexion.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  /*
+   * ============================================================
+   * SUPPRIMER DÉFINITIVEMENT
+   * ============================================================
+   */
+
+  async function deleteBooking(b: Booking) {
+    const confirmed = confirm(
+      `Supprimer définitivement la réservation de ${b.customerName} ?\n\nCette action est irréversible.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setLoading(b.id);
+
+    try {
+      const response = await fetch(
+        `/api/bookings/${b.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(
+          data.error ||
+            "Impossible de supprimer la réservation."
+        );
+        return;
+      }
+
+      /*
+       * Retirer immédiatement la réservation
+       * de l'interface.
+       */
+
+      setBookings((current) =>
+        current.filter((item) => item.id !== b.id)
+      );
+
+      /*
+       * Nettoyer les détails locaux.
+       */
+
+      setDetails((current) => {
+        const copy = { ...current };
+        delete copy[b.id];
+        return copy;
+      });
+
+      /*
+       * Aucun alert de succès ici :
+       * la réservation disparaît directement.
+       */
+
+    } catch {
+      alert("Erreur de connexion.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  /*
+   * ============================================================
+   * FORMATAGE DATE
+   * ============================================================
+   */
+
+  function formatDate(date: string) {
+    return new Date(date).toLocaleString("fr-FR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  /*
+   * ============================================================
+   * STATUTS
+   * ============================================================
+   */
+
+  function statusLabel(status: string) {
+    switch (status) {
+      case "PENDING_DM":
+        return "💬 Discussion à faire";
+
+      case "PENDING_CONFIRMATION":
+        return "⏳ En attente de confirmation";
+
+      case "CONFIRMED":
+        return "✅ Confirmé";
+
+      case "CANCELLED":
+        return "❌ Annulé";
+
+      case "EXPIRED":
+        return "⌛ Expiré";
+
+      default:
+        return status;
+    }
+  }
+
+  /*
+   * ============================================================
+   * STATUT PAIEMENT
+   * ============================================================
+   */
+
+  function paymentLabel(b: Booking) {
+    if (b.paymentStatus === "PAID") {
+      return "💰 Acompte reçu";
+    }
+
+    if (b.paymentReportedAt) {
+      return "⏳ Virement signalé";
+    }
+
+    if (
+      b.paymentStatus === "PENDING" &&
+      b.paymentDeadline &&
+      new Date(b.paymentDeadline) < new Date()
+    ) {
+      return "⌛ Délai de paiement dépassé";
+    }
+
+    if (b.paymentStatus === "PENDING") {
+      return "💳 Acompte en attente";
+    }
+
+    if (b.paymentStatus === "EXPIRED") {
+      return "⌛ Paiement expiré";
+    }
+
+    return "Aucun acompte demandé";
+  }
+
+  /*
+   * ============================================================
+   * NOTIFICATIONS
+   * ============================================================
+   */
+
+  const paymentToVerify = bookings.filter(
+    (b) =>
+      b.paymentReportedAt &&
+      b.paymentStatus !== "PAID" &&
+      b.status !== "CANCELLED" &&
+      b.status !== "EXPIRED"
+  );
+
+  const newBookings = bookings.filter(
+    (b) => b.status === "PENDING_DM"
+  );
+
+  const paymentsWaiting = bookings.filter(
+    (b) =>
+      b.paymentStatus === "PENDING" &&
+      !b.paymentReportedAt &&
+      b.status !== "CANCELLED" &&
+      b.status !== "EXPIRED"
+  );
+
+  const attentionCount =
+    paymentToVerify.length + newBookings.length;
+
+  /*
+   * ============================================================
+   * TRI
+   * ============================================================
+   */
+
+  const sortedBookings = [...bookings].sort((a, b) => {
+    const priority = (booking: Booking) => {
+      if (
+        booking.paymentReportedAt &&
+        booking.paymentStatus !== "PAID" &&
+        booking.status !== "CANCELLED" &&
+        booking.status !== "EXPIRED"
+      ) {
+        return 1;
+      }
+
+      if (booking.status === "PENDING_DM") {
+        return 2;
+      }
+
+      if (booking.paymentStatus === "PENDING") {
+        return 3;
+      }
+
+      if (booking.status === "CONFIRMED") {
+        return 5;
+      }
+
+      return 4;
+    };
+
+    return priority(a) - priority(b);
+  });
+
+  return (
+    <main className="booking">
+      <div className="container">
+
+        {/* ================================================= */}
+        {/* HEADER */}
+        {/* ================================================= */}
+
+        <div className="row">
+          <h2>Mes rendez-vous</h2>
+
+          <div
+            style={{
+              display: "flex",
+              gap: 10,
+              alignItems: "center",
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={enableNotifications}
+            >
+              {notificationsEnabled
+                ? "🔔 Notifications activées"
+                : "🔔 Activer les notifications"}
+            </button>
+
+            <a
+              className="btn secondary"
+              href="/api/admin/logout"
+            >
+              Déconnexion
+            </a>
+          </div>
+        </div>
+
+        {/* ================================================= */}
+        {/* NOTIFICATIONS */}
+        {/* ================================================= */}
+
+        {attentionCount > 0 && (
+          <div
+            className="card"
+            style={{
+              marginBottom: 24,
+              border:
+                "1px solid rgba(200, 120, 120, 0.25)",
+            }}
+          >
+            <h3>🔔 Actions à effectuer</h3>
+
+            <p className="muted">
+              {attentionCount === 1
+                ? "1 réservation nécessite ton attention."
+                : `${attentionCount} réservations nécessitent ton attention.`}
+            </p>
+
+            {paymentToVerify.length > 0 && (
+              <div
+                style={{
+                  marginTop: 16,
+                  padding: 14,
+                  borderRadius: 12,
+                  background:
+                    "rgba(220, 150, 120, 0.08)",
+                }}
+              >
+                <b>
+                  💳 Virement
+                  {paymentToVerify.length > 1
+                    ? "s"
+                    : ""}{" "}
+                  à vérifier
+                </b>
+
+                {paymentToVerify.map((b) => (
+                  <p
+                    key={b.id}
+                    style={{ marginBottom: 6 }}
+                  >
+                    <b>{b.customerName}</b>
+                    {" — "}
+                    {b.depositAmount ?? 15} €
+                    {" — "}
+                    {formatDate(b.dateTime)}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {newBookings.length > 0 && (
+              <div
+                style={{
+                  marginTop: 16,
+                  padding: 14,
+                  borderRadius: 12,
+                  background:
+                    "rgba(220, 170, 120, 0.08)",
+                }}
+              >
+                <b>
+                  🆕 Nouvelle
+                  {newBookings.length > 1
+                    ? "s réservation"
+                    : " réservation"}
+                </b>
+
+                {newBookings.map((b) => (
+                  <p
+                    key={b.id}
+                    style={{ marginBottom: 6 }}
+                  >
+                    <b>{b.customerName}</b>
+                    {" — "}
+                    {formatDate(b.dateTime)}
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {attentionCount === 0 && (
+          <div
+            className="card"
+            style={{
+              marginBottom: 24,
+            }}
+          >
+            <b>✓ Rien à faire pour le moment</b>
+
+            {paymentsWaiting.length > 0 ? (
+              <p className="muted">
+                {paymentsWaiting.length === 1
+                  ? "1 cliente doit encore effectuer son acompte."
+                  : `${paymentsWaiting.length} clientes doivent encore effectuer leur acompte.`}
+              </p>
+            ) : (
+              <p className="muted">
+                Toutes les réservations sont à jour.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ================================================= */}
+        {/* LISTE DES RÉSERVATIONS */}
+        {/* ================================================= */}
+
+        <div className="list">
+          {sortedBookings.map((b) => {
+            const d = getDetails(b);
+            const isLoading = loading === b.id;
+
+            return (
+              <div className="card" key={b.id}>
+
+                {/* IDENTITÉ */}
+
+                <div className="row">
+                  <div>
+                    <h3>{b.customerName}</h3>
+
+                    <p className="muted">
+                      {formatDate(b.dateTime)}
+                    </p>
+                  </div>
+
+                  <span className="status">
+                    {statusLabel(b.status)}
+                  </span>
+                </div>
+
+                {b.instagram && (
+                  <p>
+                    <b>Instagram :</b>{" "}
+                    {b.instagram}
+                  </p>
+                )}
+
+                {b.customerPhone && (
+                  <p>
+                    <b>Téléphone :</b>{" "}
+                    {b.customerPhone}
+                  </p>
+                )}
+
+                {/* ================================================= */}
+                {/* NOUVELLE RÉSERVATION */}
+                {/* ================================================= */}
+
+                {b.status === "PENDING_DM" && (
+                  <div className="card">
+                    <h3>
+                      Définir la prestation
+                    </h3>
+
+                    <label>
+                      Prestation
+
+                      <input
+                        className="input"
+                        placeholder="Ex : Knotless braids"
+                        value={d.service}
+                        onChange={(e) =>
+                          updateDetails(
+                            b.id,
+                            "service",
+                            e.target.value
+                          )
+                        }
+                      />
+                    </label>
+
+                    <label>
+                      Prix (€)
+
+                      <input
+                        className="input"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="80"
+                        value={d.price}
+                        onChange={(e) =>
+                          updateDetails(
+                            b.id,
+                            "price",
+                            e.target.value
+                          )
+                        }
+                      />
+                    </label>
+
+                    <label>
+                      Notes
+
+                      <textarea
+                        className="input"
+                        rows={3}
+                        placeholder="Informations utiles..."
+                        value={d.notes}
+                        onChange={(e) =>
+                          updateDetails(
+                            b.id,
+                            "notes",
+                            e.target.value
+                          )
+                        }
+                      />
+                    </label>
+
+                    <button
+                      className="btn primary"
+                      disabled={isLoading}
+                      onClick={() =>
+                        saveDetails(b)
+                      }
+                    >
+                      {isLoading
+                        ? "Enregistrement..."
+                        : "Enregistrer la prestation →"}
+                    </button>
+                  </div>
+                )}
+
+                {/* ================================================= */}
+                {/* PRESTATION */}
+                {/* ================================================= */}
+
+                {b.service && (
+                  <p>
+                    <b>Prestation :</b>{" "}
+                    {b.service}
+
+                    {b.agreedPrice !== null &&
+                      b.agreedPrice !== undefined &&
+                      ` — ${b.agreedPrice} €`}
+                  </p>
+                )}
+
+                {b.notes && (
+                  <p className="muted">
+                    <b>Notes :</b>{" "}
+                    {b.notes}
+                  </p>
+                )}
+
+                {/* ================================================= */}
+                {/* PAIEMENT */}
+                {/* ================================================= */}
+
+                {b.service && (
+                  <div className="card">
+
+                    <p>
+                      <b>Acompte :</b>{" "}
+                      {b.depositAmount ?? 15} €
+                    </p>
+
+                    <p>
+                      <b>Paiement :</b>{" "}
+                      {paymentLabel(b)}
+                    </p>
+
+                    {/* VIREMENT SIGNALÉ */}
+
+                    {b.paymentReportedAt &&
+                      b.paymentStatus !== "PAID" &&
+                      b.status !== "CANCELLED" &&
+                      b.status !== "EXPIRED" && (
+                        <div>
+                          <p>
+                            ⚠️{" "}
+                            <b>
+                              Le client affirme avoir effectué
+                              le virement.
+                            </b>
+                          </p>
+
+                          <p className="muted">
+                            Vérifie ton compte bancaire
+                            avant de confirmer.
+                          </p>
+
+                          {b.paymentVerificationDeadline && (
+                            <p className="muted">
+                              Vérification possible
+                              jusqu'au :{" "}
+                              <b>
+                                {formatDate(
+                                  b.paymentVerificationDeadline
+                                )}
+                              </b>
+                            </p>
+                          )}
+
+                          <button
+                            className="btn primary"
+                            disabled={isLoading}
+                            onClick={() =>
+                              confirmPayment(b)
+                            }
+                          >
+                            {isLoading
+                              ? "Validation..."
+                              : "✓ Acompte reçu — confirmer"}
+                          </button>
+                        </div>
+                      )}
+
+                    {/* PAIEMENT EN ATTENTE */}
+
+                    {b.paymentStatus === "PENDING" &&
+                      !b.paymentReportedAt &&
+                      b.status !== "CANCELLED" &&
+                      b.status !== "EXPIRED" && (
+                        <div>
+                          <p className="muted">
+                            La cliente doit encore
+                            effectuer son virement
+                            de 15 €.
+                          </p>
+
+                          {b.paymentDeadline && (
+                            <p className="muted">
+                              Paiement attendu avant le :{" "}
+                              <b>
+                                {formatDate(
+                                  b.paymentDeadline
+                                )}
+                              </b>
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                    {/* PAIEMENT CONFIRMÉ */}
+
+                    {b.paymentStatus === "PAID" && (
+                      <div className="card">
+                        ✓ Acompte de{" "}
+                        {b.depositAmount ?? 15} €
+                        reçu.
+                        <br />
+                        <b>
+                          Rendez-vous confirmé.
+                        </b>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* ================================================= */}
+                {/* ANNULATION */}
+                {/* ================================================= */}
+
+                {b.status !== "CONFIRMED" &&
+                  b.status !== "CANCELLED" &&
+                  b.status !== "EXPIRED" && (
+                    <button
+                      className="btn secondary"
+                      disabled={isLoading}
+                      onClick={() =>
+                        cancelBooking(b)
+                      }
+                    >
+                      {isLoading
+                        ? "Annulation..."
+                        : "Annuler la réservation"}
+                    </button>
+                  )}
+
+                {b.status === "CANCELLED" && (
+                  <p className="muted">
+                    Réservation annulée.
+                  </p>
+                )}
+
+                {b.status === "EXPIRED" && (
+                  <p className="muted">
+                    Réservation expirée.
+                  </p>
+                )}
+
+                {/* ================================================= */}
+                {/* SUPPRESSION DÉFINITIVE */}
+                {/* ================================================= */}
+
+                <button
+                  className="btn"
+                  disabled={isLoading}
+                  onClick={() =>
+                    deleteBooking(b)
+                  }
+                  style={{
+                    marginTop: 10,
+                    color: "#b00020",
+                    border:
+                      "1px solid rgba(176, 0, 32, 0.25)",
+                  }}
+                >
+                  {isLoading
+                    ? "Suppression..."
+                    : "🗑️ Supprimer définitivement"}
+                </button>
+
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  );
+}

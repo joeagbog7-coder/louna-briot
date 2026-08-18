@@ -1,0 +1,1 @@
+import{NextResponse}from"next/server";import{clearAdmin}from"@/lib/admin";export async function GET(){await clearAdmin();return NextResponse.redirect(new URL("/",process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000"))}

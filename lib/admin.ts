@@ -1,0 +1,1 @@
+import {cookies} from "next/headers"; const C="booking_admin"; export async function isAdmin(){return (await cookies()).get(C)?.value==="1"} export async function setAdmin(){(await cookies()).set(C,"1",{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/"})} export async function clearAdmin(){(await cookies()).delete(C)}
