@@ -133,15 +133,14 @@ export default function Booking() {
 
   /*
    * ============================================================
-   * CRÉER LES 14 PROCHAINS JOURS À PARTIR DU 7 SEPTEMBRE 2026
+   * DATES À PARTIR DU 7 SEPTEMBRE 2026
    * ============================================================
    */
 
   useEffect(() => {
     const result: Day[] = [];
 
-    // Première date disponible à afficher
-    const firstDate = new Date(2026, 8, 7); // 7 septembre 2026
+    const firstDate = new Date(2026, 8, 7);
     firstDate.setHours(0, 0, 0, 0);
 
     for (let i = 0; i < 14; i++) {
@@ -180,9 +179,6 @@ export default function Booking() {
 
   function chooseService(serviceName: string) {
     setService(serviceName);
-
-    // Quand on change de prestation,
-    // on remet obligatoirement la variante à zéro.
     setOption("");
     setPrice(null);
     setErr("");
@@ -213,19 +209,6 @@ export default function Booking() {
    * ============================================================
    * CRÉNEAUX DE SECOURS
    * ============================================================
-   *
-   * Ces horaires correspondent exactement aux règles du site :
-   *
-   * Lundi       : aucun
-   * Mardi       : aucun
-   * Mercredi    : 09:30 / 13:30 / 17:30
-   * Jeudi       : 09:30 / 13:30 / 17:30
-   * Vendredi    : 09:30 / 13:30 / 17:30
-   * Samedi      : 09:30 / 13:30
-   * Dimanche    : 09:30
-   *
-   * Les réservations commencent le 7 septembre 2026.
-   * ============================================================
    */
 
   function getFallbackSlots(selectedDate: string): Slot[] {
@@ -233,20 +216,25 @@ export default function Booking() {
 
     const day = d.getDay();
 
+    // Lundi et mardi : aucun rendez-vous
     if (day === 1 || day === 2) {
       return [];
     }
 
     let fallback: string[];
 
+    // Samedi
     if (day === 6) {
-      // Samedi
       fallback = ["09:30", "13:30"];
-    } else if (day === 0) {
-      // Dimanche
+    }
+
+    // Dimanche
+    else if (day === 0) {
       fallback = ["09:30"];
-    } else {
-      // Mercredi, jeudi, vendredi
+    }
+
+    // Mercredi, jeudi et vendredi
+    else {
       fallback = ["09:30", "13:30", "17:30"];
     }
 
@@ -309,10 +297,6 @@ export default function Booking() {
           error
         );
 
-        /*
-         * Si l'API ne répond pas, on utilise les mêmes règles
-         * que le serveur au lieu d'afficher 17:30 partout.
-         */
         const fallback = getFallbackSlots(selectedDate);
 
         setSlots(fallback);
@@ -373,28 +357,6 @@ export default function Booking() {
 
   /*
    * ============================================================
-   * DATE LOCALE
-   * ============================================================
-   */
-
-  function getTodayLocal() {
-    const d = new Date();
-
-    const year = d.getFullYear();
-
-    const month = String(
-      d.getMonth() + 1
-    ).padStart(2, "0");
-
-    const day = String(
-      d.getDate()
-    ).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  }
-
-  /*
-   * ============================================================
    * CRÉATION DE LA RÉSERVATION
    * ============================================================
    */
@@ -406,18 +368,10 @@ export default function Booking() {
 
     setErr("");
 
-    /*
-     * Vérification prestation
-     */
-
     if (!service) {
       setErr("Choisis une prestation.");
       return;
     }
-
-    /*
-     * Vérification longueur / variante
-     */
 
     if (!option) {
       setErr(
@@ -426,36 +380,20 @@ export default function Booking() {
       return;
     }
 
-    /*
-     * Vérification prix
-     */
-
     if (price === null) {
       setErr("Le prix n'a pas pu être déterminé.");
       return;
     }
-
-    /*
-     * Vérification date
-     */
 
     if (!date) {
       setErr("Choisis une date.");
       return;
     }
 
-    /*
-     * Vérification heure
-     */
-
     if (!time) {
       setErr("Choisis une heure.");
       return;
     }
-
-    /*
-     * Vérification prénom
-     */
 
     if (!name.trim()) {
       setErr("Indique ton prénom.");
@@ -561,11 +499,6 @@ export default function Booking() {
         return;
       }
 
-      /*
-       * Redirection vers la page de réservation
-       * et de paiement.
-       */
-
       r.push(
         "/booking/" + data.id
       );
@@ -623,20 +556,6 @@ export default function Booking() {
               Choisis ta coiffure, ta longueur
               et ton créneau.
             </p>
-
-            <p
-              className="muted"
-              style={{
-                marginTop: 10,
-                fontSize: 13,
-              }}
-            >
-              Pour toute autre coiffure non présentée
-              sur le site,{" "}
-              <strong>
-                DM-moi directement pour en discuter.
-              </strong>
-            </p>
           </div>
 
           <form onSubmit={go}>
@@ -673,6 +592,38 @@ export default function Booking() {
                     </button>
                   )
                 )}
+              </div>
+
+              {/* ==================================================
+                  AUTRES COIFFURES
+              ================================================== */}
+
+              <div
+                style={{
+                  marginTop: 18,
+                  padding: "16px 18px",
+                  borderRadius: 12,
+                  textAlign: "center",
+                  background:
+                    "rgba(255, 255, 255, 0.04)",
+                  border:
+                    "1px solid rgba(255, 255, 255, 0.12)",
+                }}
+              >
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 14,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  Pour toute autre coiffure
+                  non présentée sur le site,
+                  <br />
+                  <strong>
+                    DM-moi directement pour en discuter.
+                  </strong>
+                </p>
               </div>
             </div>
 
