@@ -133,18 +133,21 @@ export default function Booking() {
 
   /*
    * ============================================================
-   * CRÉER LES 14 PROCHAINS JOURS
+   * CRÉER LES 14 PROCHAINS JOURS À PARTIR DU 7 SEPTEMBRE 2026
    * ============================================================
    */
 
   useEffect(() => {
     const result: Day[] = [];
 
-    for (let i = 0; i < 14; i++) {
-      const d = new Date();
+    // Première date disponible à afficher
+    const firstDate = new Date(2026, 8, 7); // 7 septembre 2026
+    firstDate.setHours(0, 0, 0, 0);
 
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + i);
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(firstDate);
+
+      d.setDate(firstDate.getDate() + i);
 
       const year = d.getFullYear();
       const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -208,6 +211,53 @@ export default function Booking() {
 
   /*
    * ============================================================
+   * CRÉNEAUX DE SECOURS
+   * ============================================================
+   *
+   * Ces horaires correspondent exactement aux règles du site :
+   *
+   * Lundi       : aucun
+   * Mardi       : aucun
+   * Mercredi    : 09:30 / 13:30 / 17:30
+   * Jeudi       : 09:30 / 13:30 / 17:30
+   * Vendredi    : 09:30 / 13:30 / 17:30
+   * Samedi      : 09:30 / 13:30
+   * Dimanche    : 09:30
+   *
+   * Les réservations commencent le 7 septembre 2026.
+   * ============================================================
+   */
+
+  function getFallbackSlots(selectedDate: string): Slot[] {
+    const d = new Date(`${selectedDate}T00:00:00`);
+
+    const day = d.getDay();
+
+    if (day === 1 || day === 2) {
+      return [];
+    }
+
+    let fallback: string[];
+
+    if (day === 6) {
+      // Samedi
+      fallback = ["09:30", "13:30"];
+    } else if (day === 0) {
+      // Dimanche
+      fallback = ["09:30"];
+    } else {
+      // Mercredi, jeudi, vendredi
+      fallback = ["09:30", "13:30", "17:30"];
+    }
+
+    return fallback.map((slotTime) => ({
+      time: slotTime,
+      available: true,
+    }));
+  }
+
+  /*
+   * ============================================================
    * CHARGER LES CRÉNEAUX
    * ============================================================
    */
@@ -259,30 +309,25 @@ export default function Booking() {
           error
         );
 
-        const fallback = [
-          "09:30",
-          "13:30",
-          "17:30",
-        ];
+        /*
+         * Si l'API ne répond pas, on utilise les mêmes règles
+         * que le serveur au lieu d'afficher 17:30 partout.
+         */
+        const fallback = getFallbackSlots(selectedDate);
 
-        const now = new Date();
+        setSlots(fallback);
 
-        setSlots(
-          fallback.map((slotTime) => {
-            const dt = new Date(
-              `${selectedDate}T${slotTime}:00`
-            );
+        setTime((currentTime) => {
+          const currentSlot = fallback.find(
+            (slot) => slot.time === currentTime
+          );
 
-            return {
-              time: slotTime,
-              available:
-                selectedDate !== getTodayLocal() &&
-                selectedDate > getTodayLocal()
-                  ? true
-                  : dt > now,
-            };
-          })
-        );
+          if (!currentSlot) {
+            return "";
+          }
+
+          return currentTime;
+        });
       } finally {
         setLoadingSlots(false);
       }
@@ -336,6 +381,7 @@ export default function Booking() {
     const d = new Date();
 
     const year = d.getFullYear();
+
     const month = String(
       d.getMonth() + 1
     ).padStart(2, "0");
@@ -577,6 +623,20 @@ export default function Booking() {
               Choisis ta coiffure, ta longueur
               et ton créneau.
             </p>
+
+            <p
+              className="muted"
+              style={{
+                marginTop: 10,
+                fontSize: 13,
+              }}
+            >
+              Pour toute autre coiffure non présentée
+              sur le site,{" "}
+              <strong>
+                DM-moi directement pour en discuter.
+              </strong>
+            </p>
           </div>
 
           <form onSubmit={go}>
@@ -804,6 +864,11 @@ export default function Booking() {
                     Vérification des
                     disponibilités...
                   </p>
+                ) : slots.length === 0 ? (
+                  <p className="muted">
+                    Aucun rendez-vous disponible
+                    ce jour-là.
+                  </p>
                 ) : (
                   <div className="grid">
                     {slots.map(
@@ -933,6 +998,7 @@ export default function Booking() {
 
                 <label>
                   Instagram
+
                   <input
                     className="input"
                     value={instagram}

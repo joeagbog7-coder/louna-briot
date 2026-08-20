@@ -2,18 +2,50 @@ import { prisma } from "./prisma";
 import { ensureSchema } from "./schema";
 
 export function makeSlots(date: Date) {
-  // Pas de rendez-vous le lundi ni le mardi
+  // Les réservations commencent à partir du 7 septembre 2026
+  const firstBookingDate = new Date(2026, 8, 7); // 8 = septembre
+  firstBookingDate.setHours(0, 0, 0, 0);
+
+  const currentDate = new Date(date);
+  currentDate.setHours(0, 0, 0, 0);
+
+  if (currentDate < firstBookingDate) {
+    return [];
+  }
+
   const day = date.getDay();
 
+  // Pas de rendez-vous le lundi ni le mardi
   if (day === 1 || day === 2) {
     return [];
   }
 
-  const times: [number, number][] = [
-    [9, 30],
-    [13, 30],
-    [17, 30],
-  ];
+  let times: [number, number][];
+
+  // Samedi : uniquement 9h30 et 13h30
+  if (day === 6) {
+    times = [
+      [9, 30],
+      [13, 30],
+    ];
+  }
+
+  // Dimanche : uniquement 9h30
+  else if (day === 0) {
+    times = [
+      [9, 30],
+    ];
+  }
+
+  // Mercredi, jeudi et vendredi :
+  // créneaux habituels
+  else {
+    times = [
+      [9, 30],
+      [13, 30],
+      [17, 30],
+    ];
+  }
 
   return times.map(([h, m]) => {
     const d = new Date(date);

@@ -107,6 +107,32 @@ export default function Home() {
       </section>
 
       {/* ======================================================
+          AUTRES COIFFURES
+      ====================================================== */}
+
+      <section
+        style={{
+          textAlign: "center",
+          padding: "35px 20px",
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            fontSize: 14,
+            color: "#aaa",
+            lineHeight: 1.7,
+          }}
+        >
+          Pour toute autre coiffure non présentée sur le site,
+          <br />
+          <strong style={{ color: "#fff" }}>
+            DM-moi directement pour en discuter.
+          </strong>
+        </p>
+      </section>
+
+      {/* ======================================================
           COMMENT ÇA MARCHE
       ====================================================== */}
 
