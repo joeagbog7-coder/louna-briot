@@ -50,6 +50,52 @@ export default function BookingDetails() {
 
   /*
    * ============================================================
+   * FORMATAGE DES DATES
+   * ============================================================
+   *
+   * Toutes les heures affichées au client utilisent
+   * explicitement le fuseau Europe/Paris.
+   */
+
+  function formatParisDate(dateString: string) {
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Date invalide";
+    }
+
+    return date.toLocaleString("fr-FR", {
+      timeZone: "Europe/Paris",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  }
+
+  function formatParisDateTime(dateString: string) {
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Date invalide";
+    }
+
+    return date.toLocaleString("fr-FR", {
+      timeZone: "Europe/Paris",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  }
+
+  /*
+   * ============================================================
    * CHARGER LA RÉSERVATION
    * ============================================================
    */
@@ -161,7 +207,8 @@ export default function BookingDetails() {
           method: "PATCH",
 
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type":
+              "application/json",
           },
 
           body: JSON.stringify({
@@ -182,10 +229,6 @@ export default function BookingDetails() {
 
       setBooking(data);
 
-      /*
-       * Cliente signale le virement
-       */
-
       if (
         type === "report_payment"
       ) {
@@ -193,10 +236,6 @@ export default function BookingDetails() {
           "Ton virement a été signalé. Joelle va maintenant vérifier le paiement."
         );
       }
-
-      /*
-       * Cliente annule
-       */
 
       if (
         type === "customer_cancel"
@@ -258,19 +297,10 @@ export default function BookingDetails() {
    * ============================================================
    */
 
-  const date = new Date(
-    booking.dateTime
-  );
-
   const formattedDate =
-    date.toLocaleString("fr-FR", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    formatParisDate(
+      booking.dateTime
+    );
 
   const deadline =
     booking.paymentDeadline
@@ -353,6 +383,15 @@ export default function BookingDetails() {
                 Cette réservation n'est
                 plus active.
               </p>
+
+              <div className="card">
+                <p>
+                  ⚠️ L'acompte de{" "}
+                  <b>15 €</b> est
+                  non remboursable
+                  en cas d'annulation.
+                </p>
+              </div>
             </div>
           </div>
         </main>
@@ -547,8 +586,8 @@ export default function BookingDetails() {
                 <p className="muted">
                   Vérification avant le :{" "}
                   <b>
-                    {verificationDeadline.toLocaleString(
-                      "fr-FR"
+                    {formatParisDateTime(
+                      verificationDeadline.toISOString()
                     )}
                   </b>
                 </p>
@@ -658,8 +697,10 @@ export default function BookingDetails() {
                   booking.agreedPrice !==
                     undefined && (
                     <p>
-                      <b>Reste à payer sur
-                      place :</b>{" "}
+                      <b>
+                        Reste à payer sur
+                        place :
+                      </b>{" "}
                       {Math.max(
                         0,
                         booking.agreedPrice -
@@ -698,9 +739,9 @@ export default function BookingDetails() {
                 </p>
 
                 <p>
-                  Nom :{" "}
+                  Bénéficiaire :{" "}
                   <b>
-                    Braid by Joelle
+                    Koudossou Diatougbe
                   </b>
                 </p>
 
@@ -709,9 +750,7 @@ export default function BookingDetails() {
                   <br />
 
                   <b>
-                    {process.env
-                      .NEXT_PUBLIC_BRAID_IBAN ||
-                      "À RENSEIGNER"}
+                    FR7640618804890004095825891
                   </b>
                 </p>
 
@@ -724,10 +763,22 @@ export default function BookingDetails() {
                     {booking.customerName}
                   </b>
                 </p>
+
+                <p
+                  className="muted"
+                  style={{
+                    marginTop: 14,
+                  }}
+                >
+                  ⚠️ L'acompte de{" "}
+                  <b>15 €</b> est
+                  non remboursable en cas
+                  d'annulation.
+                </p>
               </div>
 
               {/* ==================================================
-                  DÉLAI
+                  DÉLAI DE PAIEMENT
               ================================================== */}
 
               {deadline && (
@@ -738,8 +789,8 @@ export default function BookingDetails() {
 
                   <p>
                     <b>
-                      {deadline.toLocaleString(
-                        "fr-FR"
+                      {formatParisDateTime(
+                        deadline.toISOString()
                       )}
                     </b>
                   </p>

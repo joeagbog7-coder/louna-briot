@@ -2,27 +2,38 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <>
-      <header className="nav">
-        <a className="brand" href="/">
-          Braid <i>by joelle</i>
-        </a>
+    <main className="home">
 
-        <nav>
-          <Link href="/booking">Réserver</Link>
-
-          <a
-            href="https://www.instagram.com/Braid_by_joelle/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Instagram
-          </a>
-        </nav>
-      </header>
+      {/* ================= HEADER / HERO ================= */}
 
       <section className="hero">
-        <div className="hero-copy">
+
+        <header className="hero-header">
+
+          <Link href="/" className="logo">
+            Braid <span>by joelle</span>
+          </Link>
+
+          <nav>
+            <Link href="/booking">
+              Réserver
+            </Link>
+
+            <a
+              href="https://www.instagram.com/braid_by_joelle/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram
+            </a>
+          </nav>
+
+        </header>
+
+        <div className="hero-overlay" />
+
+        <div className="hero-content">
+
           <p className="eyebrow">
             COIFFURE • RENNES
           </p>
@@ -30,173 +41,267 @@ export default function Home() {
           <h1>
             Braid
             <br />
-            <em>by joelle</em>
+            <span>by joelle</span>
           </h1>
 
-          <p className="tag">
+          <p className="hero-description">
             Des tresses qui révèlent
             <br />
             <em>la meilleure version de toi.</em>
           </p>
 
-          <p
-            style={{
-              color: "#aaa",
-              fontSize: 12,
-            }}
-          >
-            ⌖ Rennes · ◎ Braid_by_joelle
-          </p>
+          <div className="hero-meta">
+            <span>⌖ Rennes</span>
+            <span>◎ Braid_by_joelle</span>
+          </div>
 
           <Link
-            className="btn primary"
             href="/booking"
+            className="hero-button"
           >
             Prendre rendez-vous ↗
           </Link>
+
         </div>
 
-        {/* PHOTO PRINCIPALE */}
-        <div
-          className="hero-photo"
-          style={{
-            backgroundImage: "url('/braid-by-joelle.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-          }}
-        />
       </section>
 
-      {/* ======================================================
-          AVANTAGES
-      ====================================================== */}
 
-      <section className="features">
-        <div>
-          ▦
-          <b>Réservation facile</b>
-          <small>
-            Tout se fait directement en ligne
-          </small>
-        </div>
+      {/* ================= AVANTAGES ================= */}
 
-        <div>
-          ◎
-          <b>Choix de la prestation</b>
-          <small>
-            Coiffure et longueur au choix
-          </small>
-        </div>
+      <section className="benefits">
 
-        <div>
-          ♡
-          <b>Acompte de 15 €</b>
-          <small>
-            Pour confirmer ton rendez-vous
-          </small>
-        </div>
+        <div className="benefit">
 
-        <div>
-          ◷
-          <b>Confirmation rapide</b>
-          <small>
-            Joelle valide ton acompte
-          </small>
-        </div>
-      </section>
+          <div className="benefit-icon">
+            ▦
+          </div>
 
-      {/* ======================================================
-          AUTRES COIFFURES
-      ====================================================== */}
+          <h3>
+            Réservation facile
+          </h3>
 
-      <section
-        style={{
-          textAlign: "center",
-          padding: "35px 20px",
-        }}
-      >
-        <p
-          style={{
-            margin: 0,
-            fontSize: 14,
-            color: "#aaa",
-            lineHeight: 1.7,
-          }}
-        >
-          Pour toute autre coiffure non présentée sur le site,
-          <br />
-          <strong style={{ color: "#fff" }}>
-            DM-moi directement pour en discuter.
-          </strong>
-        </p>
-      </section>
-
-      {/* ======================================================
-          COMMENT ÇA MARCHE
-      ====================================================== */}
-
-      <section className="how">
-        <div className="container">
-          <p className="eyebrow">
-            COMMENT ÇA MARCHE
+          <p>
+            Tout se fait directement
+            <br />
+            en ligne
           </p>
 
-          <div className="steps">
-            {[
-              [
-                "01",
-                "Choisis ta prestation",
-                "Sélectionne ta coiffure et ta longueur.",
-              ],
-              [
-                "02",
-                "Choisis ton créneau",
-                "Choisis le jour et l’heure qui te conviennent.",
-              ],
-              [
-                "03",
-                "Réserve et paie l’acompte",
-                "Renseigne tes informations et verse l’acompte de 15 €.",
-              ],
-              [
-                "04",
-                "Confirmation",
-                "Joelle vérifie ton acompte et confirme ton rendez-vous.",
-              ],
-            ].map((x) => (
-              <article key={x[0]}>
-                <b>{x[0]}</b>
-
-                <h3>{x[1]}</h3>
-
-                <p>{x[2]}</p>
-              </article>
-            ))}
-          </div>
         </div>
+
+
+        <div className="benefit">
+
+          <div className="benefit-icon">
+            ◎
+          </div>
+
+          <h3>
+            Choix de la prestation
+          </h3>
+
+          <p>
+            Coiffure et longueur
+            <br />
+            au choix
+          </p>
+
+        </div>
+
+
+        <div className="benefit">
+
+          <div className="benefit-icon">
+            ♡
+          </div>
+
+          <h3>
+            Acompte de 15 €
+          </h3>
+
+          <p>
+            Pour confirmer ton
+            <br />
+            rendez-vous
+          </p>
+
+        </div>
+
+
+        <div className="benefit">
+
+          <div className="benefit-icon">
+            ◷
+          </div>
+
+          <h3>
+            Confirmation rapide
+          </h3>
+
+          <p>
+            Joelle valide ton
+            <br />
+            acompte
+          </p>
+
+        </div>
+
       </section>
 
-      {/* ======================================================
-          CTA
-      ====================================================== */}
 
-      <section className="cta">
-        <p className="eyebrow">
+      {/* ================= AUTRES COIFFURES ================= */}
+
+      <section className="other-style">
+
+        <p>
+          Pour toute autre coiffure non présentée sur le site,
+        </p>
+
+        <strong>
+          DM-moi directement pour en discuter.
+        </strong>
+
+      </section>
+
+
+      {/* ================= COMMENT ÇA MARCHE ================= */}
+
+      <section className="how">
+
+        <div className="section-label">
+          COMMENT ÇA MARCHE
+        </div>
+
+        <div className="steps">
+
+          <div className="step">
+
+            <span>
+              01
+            </span>
+
+            <h2>
+              Choisis ta prestation
+            </h2>
+
+            <p>
+              Sélectionne ta coiffure
+              <br />
+              et ta longueur.
+            </p>
+
+          </div>
+
+
+          <div className="step">
+
+            <span>
+              02
+            </span>
+
+            <h2>
+              Choisis ton créneau
+            </h2>
+
+            <p>
+              Choisis le jour et l’heure
+              <br />
+              qui te conviennent.
+            </p>
+
+          </div>
+
+
+          <div className="step">
+
+            <span>
+              03
+            </span>
+
+            <h2>
+              Réserve et paie l’acompte
+            </h2>
+
+            <p>
+              Renseigne tes informations
+              <br />
+              et verse l’acompte de 15 €.
+            </p>
+
+          </div>
+
+
+          <div className="step">
+
+            <span>
+              04
+            </span>
+
+            <h2>
+              Confirmation
+            </h2>
+
+            <p>
+              Joelle vérifie ton acompte
+              <br />
+              et confirme ton rendez-vous.
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      {/* ================= CTA FINAL ================= */}
+
+      <section className="final-cta">
+
+        <p className="section-label">
           PRÊTE ?
         </p>
 
         <h2>
-          Réserve ton créneau.
+          Réserve ton
+          <br />
+          créneau.
         </h2>
 
         <Link
-          className="btn light"
           href="/booking"
+          className="final-button"
         >
           Prendre rendez-vous ↗
         </Link>
+
       </section>
-    </>
+
+
+      {/* ================= FOOTER ================= */}
+
+      <footer>
+
+        <div>
+          Braid <span>by joelle</span>
+        </div>
+
+        <p>
+          © {new Date().getFullYear()} Braid by Joelle
+        </p>
+
+      </footer>
+
+
+      {/* ================= SIGNATURE AKJ ================= */}
+
+      <div
+        className="akj-signature"
+        aria-label="Signature AKJ"
+      >
+        AKJ
+      </div>
+
+    </main>
   );
 }

@@ -1,23 +1,19 @@
+import type { Metadata } from "next";
 import "./globals.css";
 
-export const metadata = {
-  title: "Braid by joelle — Réservation",
+export const metadata: Metadata = {
+  title: "Braid by joelle",
+  description: "Coiffure et réservation en ligne",
 };
 
 export default function Layout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="fr">
-      <body>
-        {children}
-
-        <div className="akj-signature">
-          AKJ
-        </div>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

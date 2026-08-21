@@ -122,33 +122,149 @@ export default function Client({
   }, []);
 
   useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      "Notification" in window &&
-      Notification.permission === "granted"
-    ) {
-      setNotificationsEnabled(true);
-    }
+    const checkNotifications = async () => {
+      if (
+        typeof window === "undefined" ||
+        !("Notification" in window) ||
+        !("serviceWorker" in navigator)
+      ) {
+        return;
+      }
+
+      if (Notification.permission !== "granted") {
+        setNotificationsEnabled(false);
+        return;
+      }
+
+      try {
+        const registration =
+          await navigator.serviceWorker.getRegistration("/sw.js");
+
+        if (!registration) {
+          setNotificationsEnabled(false);
+          return;
+        }
+
+        const subscription =
+          await registration.pushManager.getSubscription();
+
+        setNotificationsEnabled(!!subscription);
+      } catch (error) {
+        console.error("Erreur vérification notifications :", error);
+        setNotificationsEnabled(false);
+      }
+    };
+
+    checkNotifications();
   }, []);
 
+  function urlBase64ToUint8Array(base64String: string) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding)
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const rawData = window.atob(base64);
+    return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+  }
+
   async function enableNotifications() {
-    if (typeof window === "undefined" || !("Notification" in window)) {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    if (!("Notification" in window)) {
       alert("Ton navigateur ne prend pas en charge les notifications.");
       return;
     }
 
-    const permission = await Notification.requestPermission();
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      alert("Ton navigateur ne prend pas en charge les notifications Push.");
+      return;
+    }
 
-    if (permission === "granted") {
+    try {
+      const permission = await Notification.requestPermission();
+
+      if (permission !== "granted") {
+        setNotificationsEnabled(false);
+        alert(
+          "Les notifications ont été refusées. Autorise-les dans les réglages du navigateur."
+        );
+        return;
+      }
+
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+
+      const publicKeyResponse = await fetch("/api/push/public", {
+        cache: "no-store",
+      });
+
+      if (!publicKeyResponse.ok) {
+        throw new Error("Impossible de récupérer la clé Push.");
+      }
+
+      const publicKeyData = await publicKeyResponse.json();
+      const publicKey = publicKeyData.publicKey;
+
+      if (!publicKey) {
+        throw new Error("Clé publique VAPID introuvable.");
+      }
+
+      let subscription =
+        await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey),
+        });
+      }
+
+      const subscriptionJson = subscription.toJSON();
+
+      if (
+        !subscriptionJson.endpoint ||
+        !subscriptionJson.keys?.p256dh ||
+        !subscriptionJson.keys?.auth
+      ) {
+        throw new Error("La souscription Push est incomplète.");
+      }
+
+      const saveResponse = await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          endpoint: subscriptionJson.endpoint,
+          p256dh: subscriptionJson.keys.p256dh,
+          auth: subscriptionJson.keys.auth,
+        }),
+      });
+
+      if (!saveResponse.ok) {
+        const errorData = await saveResponse.json().catch(() => null);
+        throw new Error(
+          errorData?.error ||
+            "Impossible d'enregistrer les notifications."
+        );
+      }
+
       setNotificationsEnabled(true);
 
-      new Notification("🔔 Notifications activées", {
-        body: "Tu seras prévenue lorsqu'un acompte sera signalé.",
+      await registration.showNotification("🔔 Notifications activées", {
+        body: "Tu seras prévenue même lorsque le site n'est pas ouvert.",
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: "notifications-enabled",
       });
-    } else {
+    } catch (error) {
+      console.error("Erreur activation notifications :", error);
       setNotificationsEnabled(false);
       alert(
-        "Les notifications ont été refusées. La notification apparaîtra quand même dans l'espace admin."
+        "Impossible d'activer les notifications Push. Vérifie les réglages du navigateur."
       );
     }
   }

@@ -104,7 +104,8 @@ export async function POST(req: NextRequest) {
     if (!servicePrices) {
       return NextResponse.json(
         {
-          error: "Cette prestation n'existe pas.",
+          error:
+            "Cette prestation n'existe pas.",
         },
         {
           status: 400,
@@ -144,7 +145,8 @@ export async function POST(req: NextRequest) {
     if (isNaN(dt.getTime())) {
       return NextResponse.json(
         {
-          error: "Date ou heure invalide.",
+          error:
+            "Date ou heure invalide.",
         },
         {
           status: 400,
@@ -176,23 +178,29 @@ export async function POST(req: NextRequest) {
     // VÉRIFICATION DU CRÉNEAU AUTORISÉ
     // ============================================================
     //
-    // Cette vérification empêche quelqu'un de contourner
-    // l'interface et d'envoyer manuellement un horaire interdit.
+    // Samedi :
+    // 09:30 / 13:30
     //
-    // Samedi    : 09:30 / 13:30
-    // Dimanche  : 09:30
-    // Lun./Mar. : aucun
-    // Mer./Jeu./Ven. : 09:30 / 13:30 / 17:30
+    // Dimanche :
+    // 09:30
+    //
+    // Lundi / Mardi :
+    // aucun rendez-vous
+    //
+    // Mercredi / Jeudi / Vendredi :
+    // 09:30 / 13:30 / 17:30
     // ============================================================
 
     const allowedSlots = makeSlots(
       new Date(`${date}T00:00:00`)
     );
 
-    const isAllowedTime = allowedSlots.some(
-      (slot) =>
-        slot.getTime() === dt.getTime()
-    );
+    const isAllowedTime =
+      allowedSlots.some(
+        (slot) =>
+          slot.getTime() ===
+          dt.getTime()
+      );
 
     if (!isAllowedTime) {
       return NextResponse.json(
@@ -242,69 +250,115 @@ export async function POST(req: NextRequest) {
     }
 
     // ============================================================
+    // DÉLAI DE 72 HEURES
+    // ============================================================
+    //
+    // La cliente dispose de 72 heures pour effectuer
+    // le virement de l'acompte de 15 €.
+    //
+    // Après 72 heures sans paiement signalé,
+    // la réservation peut être automatiquement expirée.
+    // ============================================================
+
+    const paymentDeadline =
+      new Date(
+        Date.now() +
+          72 * 60 * 60 * 1000
+      );
+
+    // ============================================================
     // CRÉATION DE LA RÉSERVATION
     // ============================================================
 
     const booking =
       await prisma.booking.create({
         data: {
-          customerName: name,
-          customerPhone: phone,
+          customerName:
+            name,
+
+          customerPhone:
+            phone,
+
           instagram,
 
-          dateTime: dt,
+          dateTime:
+            dt,
 
-          // La cliente a choisi sa prestation.
-          // Il reste à vérifier l'acompte.
           status:
             "PENDING_CONFIRMATION",
 
           service:
             `${service} — ${option}`,
 
-          agreedPrice: price,
+          agreedPrice:
+            price,
 
-          // Acompte fixe
-          depositAmount: 15,
+          // ======================================================
+          // ACOMPTE FIXE
+          // ======================================================
 
-          // En attente du paiement
-          paymentStatus: "PENDING",
+          depositAmount:
+            15,
 
-          // Le créneau est bloqué pendant 24 h
-          expiresAt: new Date(
-            Date.now() +
-              24 * 60 * 60 * 1000
-          ),
+          // ======================================================
+          // PAIEMENT EN ATTENTE
+          // ======================================================
 
-          // La cliente dispose de 24 h pour payer
-          paymentDeadline: new Date(
-            Date.now() +
-              24 * 60 * 60 * 1000
-          ),
+          paymentStatus:
+            "PENDING",
+
+          // ======================================================
+          // DÉLAI GLOBAL : 72 H
+          // ======================================================
+
+          expiresAt:
+            paymentDeadline,
+
+          paymentDeadline:
+            paymentDeadline,
+
+          // ======================================================
+          // VÉRIFICATION DU VIREMENT
+          // ======================================================
 
           paymentVerificationDeadline:
             null,
 
-          paymentReportedAt: null,
+          paymentReportedAt:
+            null,
 
-          paidAt: null,
+          paidAt:
+            null,
 
-          confirmedAt: null,
+          confirmedAt:
+            null,
 
           customerConfirmedAt:
             null,
         },
       });
 
+    // ============================================================
+    // RÉPONSE
+    // ============================================================
+
     return NextResponse.json({
-      id: booking.id,
+      id:
+        booking.id,
 
       service:
         `${service} — ${option}`,
 
       price,
 
-      depositAmount: 15,
+      depositAmount:
+        15,
+
+      paymentDeadline:
+        booking.paymentDeadline,
+
+      paymentDeadlineHours:
+        72,
     });
   } catch (error) {
     console.error(

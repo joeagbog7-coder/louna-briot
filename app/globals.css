@@ -639,3 +639,686 @@ textarea.input {
     font-size: 12px;
   }
 }
+/* =========================================================
+   BRAID BY JOELLE — ACCUEIL
+   Design noir / rose
+   ========================================================= */
+
+/* PAGE ACCUEIL */
+
+.home {
+  width: 100%;
+  background: #ffffff;
+  color: #111111;
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.home .hero {
+  position: relative;
+  min-height: 680px;
+  background: #050505;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Fond visuel si hero.jpg existe */
+
+.home .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/hero.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.38;
+  z-index: 0;
+}
+
+/* Voile sombre */
+
+.home .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.88) 0%,
+      rgba(0, 0, 0, 0.60) 45%,
+      rgba(0, 0, 0, 0.30) 100%
+    );
+  z-index: 1;
+}
+
+/* =========================================================
+   HEADER HERO
+   ========================================================= */
+
+.home .hero-header {
+  position: relative;
+  z-index: 5;
+
+  width: 100%;
+  min-height: 92px;
+
+  padding: 0 6vw;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.home .hero-header .logo {
+  color: #ffffff;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 500;
+
+  letter-spacing: -0.5px;
+}
+
+.home .hero-header .logo span {
+  color: #f22676;
+}
+
+.home .hero-header nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.home .hero-header nav a {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.home .hero-header nav a:hover {
+  color: #f22676;
+}
+
+/* =========================================================
+   CONTENU HERO
+   ========================================================= */
+
+.home .hero-content {
+  position: relative;
+  z-index: 4;
+
+  width: min(1180px, calc(100% - 40px));
+  min-height: 588px;
+
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.home .hero-content .eyebrow {
+  margin: 0 0 18px;
+
+  color: #f22676;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.home .hero-content h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(70px, 10vw, 145px);
+
+  line-height: 0.88;
+  font-weight: 400;
+
+  letter-spacing: -6px;
+}
+
+.home .hero-content h1 span {
+  color: #ffffff;
+}
+
+.home .hero-description {
+  margin: 32px 0 0;
+
+  color: rgba(255, 255, 255, 0.88);
+
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.home .hero-description em {
+  color: #ffffff;
+}
+
+.home .hero-meta {
+  margin-top: 25px;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  color: rgba(255, 255, 255, 0.85);
+
+  font-size: 14px;
+}
+
+.home .hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 30px;
+
+  min-height: 54px;
+  padding: 14px 24px;
+
+  border: 1px solid #f22676;
+  border-radius: 10px;
+
+  background: #f22676;
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 800;
+
+  box-shadow: 0 10px 30px rgba(242, 38, 118, 0.20);
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home .hero-button:hover {
+  background: #e91d6b;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 35px rgba(242, 38, 118, 0.28);
+}
+
+/* =========================================================
+   AVANTAGES
+   ========================================================= */
+
+.home .benefits {
+  width: min(1180px, calc(100% - 40px));
+
+  margin: 0 auto;
+  padding: 80px 0;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+}
+
+.home .benefit {
+  padding: 30px;
+
+  border: 1px solid #e7e1e3;
+  border-radius: 16px;
+
+  background: #ffffff;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home .benefit:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.06);
+}
+
+.home .benefit-icon {
+  margin-bottom: 22px;
+
+  color: #f22676;
+
+  font-size: 25px;
+}
+
+.home .benefit h3 {
+  margin: 0;
+
+  color: #111111;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+
+  line-height: 1.2;
+}
+
+.home .benefit p {
+  margin: 14px 0 0;
+
+  color: #777777;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   AUTRES COIFFURES
+   ========================================================= */
+
+.home .other-style {
+  width: min(1180px, calc(100% - 40px));
+
+  margin: 0 auto 80px;
+  padding: 25px 30px;
+
+  border: 1px solid #eadfe4;
+  border-radius: 13px;
+
+  background: #fff7fa;
+
+  text-align: center;
+}
+
+.home .other-style p {
+  margin: 0 0 7px;
+
+  color: #555555;
+
+  font-size: 14px;
+}
+
+.home .other-style strong {
+  color: #111111;
+  font-size: 15px;
+}
+
+/* =========================================================
+   COMMENT ÇA MARCHE
+   ========================================================= */
+
+.home .how {
+  padding: 90px 6vw;
+
+  background: #050505;
+  color: #ffffff;
+}
+
+.home .section-label {
+  margin-bottom: 45px;
+
+  color: #f22676;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.home .steps {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+.home .step {
+  padding: 30px 25px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.home .step > span {
+  display: block;
+
+  margin-bottom: 30px;
+
+  color: #f22676;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  letter-spacing: 2px;
+}
+
+.home .step h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 400;
+
+  line-height: 1.1;
+}
+
+.home .step p {
+  margin: 18px 0 0;
+
+  color: rgba(255, 255, 255, 0.65);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   CTA FINAL
+   ========================================================= */
+
+.home .final-cta {
+  padding: 120px 20px;
+
+  background: #ffffff;
+
+  text-align: center;
+}
+
+.home .final-cta .section-label {
+  margin-bottom: 20px;
+}
+
+.home .final-cta h2 {
+  margin: 0;
+
+  color: #111111;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(55px, 8vw, 100px);
+
+  line-height: 0.95;
+  font-weight: 400;
+
+  letter-spacing: -4px;
+}
+
+.home .final-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 40px;
+
+  min-height: 56px;
+  padding: 15px 27px;
+
+  border-radius: 10px;
+
+  background: #f22676;
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 800;
+
+  box-shadow: 0 10px 25px rgba(242, 38, 118, 0.18);
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.home .final-button:hover {
+  background: #e91d6b;
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.home footer {
+  padding: 35px 6vw;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: #050505;
+  color: #ffffff;
+}
+
+.home footer > div {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+}
+
+.home footer > div span {
+  color: #f22676;
+}
+
+.home footer p {
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.55);
+
+  font-size: 13px;
+}
+
+/* =========================================================
+   RESPONSIVE TABLETTE
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .home .hero {
+    min-height: 620px;
+  }
+
+  .home .hero-content {
+    min-height: 528px;
+  }
+
+  .home .hero-content h1 {
+    font-size: clamp(65px, 13vw, 105px);
+  }
+
+  .home .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   RESPONSIVE MOBILE
+   ========================================================= */
+
+@media (max-width: 650px) {
+  .home .hero {
+    min-height: 650px;
+  }
+
+  .home .hero-header {
+    min-height: 72px;
+    padding: 0 20px;
+  }
+
+  .home .hero-header .logo {
+    font-size: 21px;
+  }
+
+  .home .hero-header nav {
+    gap: 13px;
+  }
+
+  .home .hero-header nav a {
+    font-size: 12px;
+  }
+
+  .home .hero-content {
+    width: calc(100% - 40px);
+    min-height: 578px;
+  }
+
+  .home .hero-content .eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+
+  .home .hero-content h1 {
+    font-size: clamp(58px, 18vw, 88px);
+    letter-spacing: -3px;
+  }
+
+  .home .hero-description {
+    font-size: 15px;
+  }
+
+  .home .hero-meta {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .home .benefits {
+    width: calc(100% - 24px);
+
+    padding: 55px 0;
+
+    grid-template-columns: 1fr;
+  }
+
+  .home .benefit {
+    padding: 24px;
+  }
+
+  .home .other-style {
+    width: calc(100% - 24px);
+    margin-bottom: 55px;
+    padding: 22px 18px;
+  }
+
+  .home .how {
+    padding: 65px 20px;
+  }
+
+  .home .steps {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .home .step {
+    padding: 25px 0;
+  }
+
+  .home .final-cta {
+    padding: 80px 20px;
+  }
+
+  .home .final-cta h2 {
+    font-size: 58px;
+    letter-spacing: -2px;
+  }
+
+  .home footer {
+    padding: 28px 20px;
+
+    flex-direction: column;
+    gap: 12px;
+
+    text-align: center;
+  }
+}
+
+/* =========================================================
+   PETITS ÉCRANS
+   ========================================================= */
+
+@media (max-width: 420px) {
+  .home .hero-header {
+    padding: 0 15px;
+  }
+
+  .home .hero-header nav {
+    gap: 9px;
+  }
+
+  .home .hero-header nav a {
+    font-size: 11px;
+  }
+
+  .home .hero-content {
+    width: calc(100% - 30px);
+  }
+
+  .home .hero-content h1 {
+    font-size: 55px;
+  }
+
+  .home .final-cta h2 {
+    font-size: 50px;
+  }
+}
+/* =========================================================
+   SIGNATURE AKJ — BRAID BY JOELLE
+   ========================================================= */
+
+.akj-signature {
+  position: fixed;
+
+  right: 22px;
+  bottom: 18px;
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #111111;
+  color: #ffffff;
+
+  font-family: Georgia, "Times New Roman", serif;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.18);
+
+  z-index: 9999;
+
+  user-select: none;
+}
+
+
+/* =========================================================
+   AKJ — MOBILE
+   ========================================================= */
+
+@media (max-width: 650px) {
+
+  .akj-signature {
+    right: 14px;
+    bottom: 14px;
+
+    width: 38px;
+    height: 38px;
+
+    font-size: 11px;
+  }
+
+}

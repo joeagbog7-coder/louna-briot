@@ -6,6 +6,14 @@ type Params = {
   params: Promise<{ id: string }>;
 };
 
+const DEADLINE_HOURS = 72;
+
+const deadlineFromNow = () =>
+  new Date(
+    Date.now() +
+      DEADLINE_HOURS * 60 * 60 * 1000
+  );
+
 export async function GET(
   _req: NextRequest,
   { params }: Params
@@ -26,10 +34,16 @@ export async function GET(
 
     return NextResponse.json(booking);
   } catch (error) {
-    console.error("GET /api/bookings/[id] :", error);
+    console.error(
+      "GET /api/bookings/[id] :",
+      error
+    );
 
     return NextResponse.json(
-      { error: "Impossible de récupérer la réservation." },
+      {
+        error:
+          "Impossible de récupérer la réservation.",
+      },
       { status: 500 }
     );
   }
@@ -49,13 +63,23 @@ export async function PATCH(
 
     if (!booking) {
       return NextResponse.json(
-        { error: "Réservation introuvable." },
+        {
+          error:
+            "Réservation introuvable.",
+        },
         { status: 404 }
       );
     }
 
+    // ============================================================
+    // CLIENT : CONFIRMATION DE LA RÉSERVATION
+    // ============================================================
+
     if (body.action === "customer_confirm") {
-      if (booking.status !== "PENDING_CONFIRMATION") {
+      if (
+        booking.status !==
+        "PENDING_CONFIRMATION"
+      ) {
         return NextResponse.json(
           {
             error:
@@ -65,7 +89,10 @@ export async function PATCH(
         );
       }
 
-      if (!booking.service || booking.agreedPrice === null) {
+      if (
+        !booking.service ||
+        booking.agreedPrice === null
+      ) {
         return NextResponse.json(
           {
             error:
@@ -75,25 +102,52 @@ export async function PATCH(
         );
       }
 
-      const deadline = new Date(
-        Date.now() + 24 * 60 * 60 * 1000
+      // ==========================================================
+      // DÉLAI DE 72 H
+      // ==========================================================
+
+      const deadline =
+        deadlineFromNow();
+
+      const updated =
+        await prisma.booking.update({
+          where: { id },
+
+          data: {
+            customerConfirmedAt:
+              new Date(),
+
+            paymentStatus:
+              "PENDING",
+
+            paymentDeadline:
+              deadline,
+
+            expiresAt:
+              deadline,
+
+            status:
+              "PENDING_CONFIRMATION",
+          },
+        });
+
+      return NextResponse.json(
+        updated
       );
-
-      const updated = await prisma.booking.update({
-        where: { id },
-        data: {
-          customerConfirmedAt: new Date(),
-          paymentStatus: "PENDING",
-          paymentDeadline: deadline,
-          status: "PENDING_CONFIRMATION",
-        },
-      });
-
-      return NextResponse.json(updated);
     }
 
-    if (body.action === "customer_cancel") {
-      if (booking.status === "CONFIRMED") {
+    // ============================================================
+    // CLIENT : ANNULATION
+    // ============================================================
+
+    if (
+      body.action ===
+      "customer_cancel"
+    ) {
+      if (
+        booking.status ===
+        "CONFIRMED"
+      ) {
         return NextResponse.json(
           {
             error:
@@ -103,18 +157,39 @@ export async function PATCH(
         );
       }
 
-      const updated = await prisma.booking.update({
-        where: { id },
-        data: {
-          status: "CANCELLED",
-        },
-      });
+      const updated =
+        await prisma.booking.update({
+          where: { id },
 
-      return NextResponse.json(updated);
+          data: {
+            status:
+              "CANCELLED",
+
+            paymentStatus:
+              booking.paymentStatus ===
+              "PAID"
+                ? "PAID"
+                : booking.paymentStatus,
+          },
+        });
+
+      return NextResponse.json(
+        updated
+      );
     }
 
-    if (body.action === "report_payment") {
-      if (booking.paymentStatus !== "PENDING") {
+    // ============================================================
+    // CLIENT : SIGNALER LE VIREMENT
+    // ============================================================
+
+    if (
+      body.action ===
+      "report_payment"
+    ) {
+      if (
+        booking.paymentStatus !==
+        "PENDING"
+      ) {
         return NextResponse.json(
           {
             error:
@@ -124,106 +199,193 @@ export async function PATCH(
         );
       }
 
+      // ==========================================================
+      // LE DÉLAI DE PAIEMENT EST DE 72 H
+      // ==========================================================
+
       if (
         booking.paymentDeadline &&
-        booking.paymentDeadline < new Date()
+        booking.paymentDeadline <
+          new Date()
       ) {
-        const updated = await prisma.booking.update({
-          where: { id },
-          data: {
-            paymentStatus: "EXPIRED",
-            status: "EXPIRED",
-          },
-        });
+        const updated =
+          await prisma.booking.update({
+            where: { id },
+
+            data: {
+              paymentStatus:
+                "EXPIRED",
+
+              status:
+                "EXPIRED",
+            },
+          });
 
         return NextResponse.json(
           {
             error:
-              "Le délai de paiement de 24 heures est dépassé.",
-            booking: updated,
+              "Le délai de paiement de 72 heures est dépassé.",
+
+            booking:
+              updated,
           },
           { status: 409 }
         );
       }
 
-      const verificationDeadline = new Date(
-        Date.now() + 24 * 60 * 60 * 1000
+      // ==========================================================
+      // JOELLE A 72 H POUR VÉRIFIER LE VIREMENT
+      // ==========================================================
+
+      const verificationDeadline =
+        deadlineFromNow();
+
+      const updated =
+        await prisma.booking.update({
+          where: { id },
+
+          data: {
+            paymentReportedAt:
+              new Date(),
+
+            paymentVerificationDeadline:
+              verificationDeadline,
+
+            expiresAt:
+              verificationDeadline,
+          },
+        });
+
+      return NextResponse.json(
+        updated
       );
-
-      const updated = await prisma.booking.update({
-        where: { id },
-        data: {
-          paymentReportedAt: new Date(),
-          paymentVerificationDeadline:
-            verificationDeadline,
-        },
-      });
-
-      return NextResponse.json(updated);
     }
 
-    if (body.action === "confirm_payment") {
-      if (!(await isAdmin())) {
-        return NextResponse.json(
-          { error: "Non autorisé." },
-          { status: 401 }
-        );
-      }
+    // ============================================================
+    // ADMIN : CONFIRMER LE PAIEMENT
+    // ============================================================
 
-      if (booking.paymentStatus !== "PENDING") {
+    if (
+      body.action ===
+      "confirm_payment"
+    ) {
+      if (!(await isAdmin())) {
         return NextResponse.json(
           {
-            error: "Ce paiement n'est pas en attente.",
+            error:
+              "Non autorisé.",
+          },
+          { status: 401 }
+        );
+      }
+
+      if (
+        booking.paymentStatus !==
+        "PENDING"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Ce paiement n'est pas en attente.",
           },
           { status: 409 }
         );
       }
 
-      const updated = await prisma.booking.update({
-        where: { id },
-        data: {
-          paymentStatus: "PAID",
-          paidAt: new Date(),
-          confirmedAt: new Date(),
-          status: "CONFIRMED",
-        },
-      });
+      const updated =
+        await prisma.booking.update({
+          where: { id },
 
-      return NextResponse.json(updated);
+          data: {
+            paymentStatus:
+              "PAID",
+
+            paidAt:
+              new Date(),
+
+            confirmedAt:
+              new Date(),
+
+            status:
+              "CONFIRMED",
+
+            expiresAt:
+              null,
+
+            paymentDeadline:
+              null,
+
+            paymentVerificationDeadline:
+              null,
+          },
+        });
+
+      return NextResponse.json(
+        updated
+      );
     }
 
-    if (body.action === "admin_cancel") {
+    // ============================================================
+    // ADMIN : ANNULER
+    // ============================================================
+
+    if (
+      body.action ===
+      "admin_cancel"
+    ) {
       if (!(await isAdmin())) {
         return NextResponse.json(
-          { error: "Non autorisé." },
+          {
+            error:
+              "Non autorisé.",
+          },
           { status: 401 }
         );
       }
 
-      const updated = await prisma.booking.update({
-        where: { id },
-        data: {
-          status: "CANCELLED",
-        },
-      });
+      const updated =
+        await prisma.booking.update({
+          where: { id },
 
-      return NextResponse.json(updated);
+          data: {
+            status:
+              "CANCELLED",
+          },
+        });
+
+      return NextResponse.json(
+        updated
+      );
     }
 
-    if (body.action === "set_details") {
+    // ============================================================
+    // ADMIN : DÉFINIR LA PRESTATION
+    // ============================================================
+
+    if (
+      body.action ===
+      "set_details"
+    ) {
       if (!(await isAdmin())) {
         return NextResponse.json(
-          { error: "Non autorisé." },
+          {
+            error:
+              "Non autorisé.",
+          },
           { status: 401 }
         );
       }
 
-      const service = String(body.service || "").trim();
+      const service =
+        String(
+          body.service || ""
+        ).trim();
 
       if (!service) {
         return NextResponse.json(
           {
-            error: "La prestation est obligatoire.",
+            error:
+              "La prestation est obligatoire.",
           },
           { status: 400 }
         );
@@ -231,53 +393,101 @@ export async function PATCH(
 
       const agreedPrice =
         body.agreedPrice === null ||
-        body.agreedPrice === undefined ||
+        body.agreedPrice ===
+          undefined ||
         body.agreedPrice === ""
           ? null
-          : Number(body.agreedPrice);
+          : Number(
+              body.agreedPrice
+            );
 
       if (
         agreedPrice !== null &&
-        (!Number.isFinite(agreedPrice) || agreedPrice < 0)
+        (
+          !Number.isFinite(
+            agreedPrice
+          ) ||
+          agreedPrice < 0
+        )
       ) {
         return NextResponse.json(
-          { error: "Prix invalide." },
+          {
+            error:
+              "Prix invalide.",
+          },
           { status: 400 }
         );
       }
 
-      const updated = await prisma.booking.update({
-        where: { id },
-        data: {
-          service,
-          agreedPrice,
-          durationMinutes:
-            body.durationMinutes !== undefined
-              ? Number(body.durationMinutes)
-              : undefined,
-          notes:
-            body.notes !== undefined
-              ? String(body.notes)
-              : undefined,
-          status: "PENDING_CONFIRMATION",
-          paymentStatus: "NOT_STARTED",
-          paymentDeadline: null,
-          paymentVerificationDeadline: null,
-          paymentReportedAt: null,
-          paidAt: null,
-          confirmedAt: null,
-        },
-      });
+      const updated =
+        await prisma.booking.update({
+          where: { id },
 
-      return NextResponse.json(updated);
+          data: {
+            service,
+
+            agreedPrice,
+
+            durationMinutes:
+              body.durationMinutes !==
+              undefined
+                ? Number(
+                    body.durationMinutes
+                  )
+                : undefined,
+
+            notes:
+              body.notes !==
+              undefined
+                ? String(
+                    body.notes
+                  )
+                : undefined,
+
+            status:
+              "PENDING_CONFIRMATION",
+
+            paymentStatus:
+              "NOT_STARTED",
+
+            paymentDeadline:
+              null,
+
+            paymentVerificationDeadline:
+              null,
+
+            paymentReportedAt:
+              null,
+
+            paidAt:
+              null,
+
+            confirmedAt:
+              null,
+          },
+        });
+
+      return NextResponse.json(
+        updated
+      );
     }
 
+    // ============================================================
+    // ACTION INCONNUE
+    // ============================================================
+
     return NextResponse.json(
-      { error: "Action inconnue." },
+      {
+        error:
+          "Action inconnue.",
+      },
       { status: 400 }
     );
   } catch (error) {
-    console.error("PATCH /api/bookings/[id] :", error);
+    console.error(
+      "PATCH /api/bookings/[id] :",
+      error
+    );
 
     return NextResponse.json(
       {
@@ -298,18 +508,25 @@ export async function DELETE(
 
     if (!(await isAdmin())) {
       return NextResponse.json(
-        { error: "Non autorisé." },
+        {
+          error:
+            "Non autorisé.",
+        },
         { status: 401 }
       );
     }
 
-    const booking = await prisma.booking.findUnique({
-      where: { id },
-    });
+    const booking =
+      await prisma.booking.findUnique({
+        where: { id },
+      });
 
     if (!booking) {
       return NextResponse.json(
-        { error: "Réservation introuvable." },
+        {
+          error:
+            "Réservation introuvable.",
+        },
         { status: 404 }
       );
     }
@@ -320,10 +537,15 @@ export async function DELETE(
 
     return NextResponse.json({
       success: true,
-      message: "Réservation supprimée définitivement.",
+
+      message:
+        "Réservation supprimée définitivement.",
     });
   } catch (error) {
-    console.error("DELETE /api/bookings/[id] :", error);
+    console.error(
+      "DELETE /api/bookings/[id] :",
+      error
+    );
 
     return NextResponse.json(
       {
