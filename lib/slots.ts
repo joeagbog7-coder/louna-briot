@@ -1,28 +1,105 @@
 import { prisma } from "./prisma";
 import { ensureSchema } from "./schema";
+import { parisLocalToDate } from "./datetime";
 
+/**
+ * Génère les créneaux disponibles.
+ *
+ * Lundi       : aucun
+ * Mardi       : aucun
+ *
+ * Mercredi    : 09:30 / 13:30 / 17:30
+ * Jeudi       : 09:30 / 13:30 / 17:30
+ * Vendredi    : 09:30 / 13:30 / 17:30
+ *
+ * Samedi      : 09:30 / 13:30
+ *
+ * Dimanche    : 09:30
+ */
 export function makeSlots(date: Date) {
-  // Les réservations commencent à partir du 7 septembre 2026
-  const firstBookingDate = new Date(2026, 8, 7); // 8 = septembre
-  firstBookingDate.setHours(0, 0, 0, 0);
+  // ============================================================
+  // DATE MINIMUM
+  // ============================================================
 
-  const currentDate = new Date(date);
-  currentDate.setHours(0, 0, 0, 0);
+  const firstBookingDate =
+    parisLocalToDate(
+      "2026-09-07",
+      "00:00"
+    );
 
-  if (currentDate < firstBookingDate) {
+  // ============================================================
+  // DATE LOCALE EUROPE/PARIS
+  // ============================================================
+
+  const dateString =
+    new Intl.DateTimeFormat(
+      "en-CA",
+      {
+        timeZone: "Europe/Paris",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }
+    ).format(date);
+
+  const localDate =
+    new Date(
+      `${dateString}T00:00:00`
+    );
+
+  if (
+    localDate < firstBookingDate
+  ) {
     return [];
   }
 
-  const day = date.getDay();
+  // ============================================================
+  // JOUR DE LA SEMAINE
+  // ============================================================
 
-  // Pas de rendez-vous le lundi ni le mardi
-  if (day === 1 || day === 2) {
+  const weekdayString =
+    new Intl.DateTimeFormat(
+      "en-US",
+      {
+        timeZone: "Europe/Paris",
+        weekday: "short",
+      }
+    ).format(date);
+
+  const weekdayMap: Record<
+    string,
+    number
+  > = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+  };
+
+  const day =
+    weekdayMap[weekdayString];
+
+  // ============================================================
+  // LUNDI / MARDI
+  // ============================================================
+
+  if (
+    day === 1 ||
+    day === 2
+  ) {
     return [];
   }
+
+  // ============================================================
+  // CRÉNEAUX
+  // ============================================================
 
   let times: [number, number][];
 
-  // Samedi : uniquement 9h30 et 13h30
+  // Samedi
   if (day === 6) {
     times = [
       [9, 30],
@@ -30,15 +107,14 @@ export function makeSlots(date: Date) {
     ];
   }
 
-  // Dimanche : uniquement 9h30
+  // Dimanche
   else if (day === 0) {
     times = [
       [9, 30],
     ];
   }
 
-  // Mercredi, jeudi et vendredi :
-  // créneaux habituels
+  // Mercredi / Jeudi / Vendredi
   else {
     times = [
       [9, 30],
@@ -47,26 +123,29 @@ export function makeSlots(date: Date) {
     ];
   }
 
-  return times.map(([h, m]) => {
-    const d = new Date(date);
-    d.setHours(h, m, 0, 0);
-    return d;
-  });
+  // ============================================================
+  // CRÉATION DES DATES
+  // ============================================================
+
+  return times.map(
+    ([hours, minutes]) => {
+      return parisLocalToDate(
+        dateString,
+        `${String(hours).padStart(
+          2,
+          "0"
+        )}:${String(minutes).padStart(
+          2,
+          "0"
+        )}`
+      );
+    }
+  );
 }
 
 /**
- * Expire les réservations dont le délai est dépassé.
- *
- * PENDING_DM :
- * - Joelle n'a pas encore renseigné la prestation.
- *
- * PENDING_CONFIRMATION :
- * - La prestation est définie.
- * - La cliente dispose de 30 h pour effectuer l'acompte.
- *
- * Une réservation dont le virement a déjà été signalé
- * possède expiresAt = null et n'est donc pas supprimée
- * pendant les 24 h de vérification de Joelle.
+ * Expire les réservations dont
+ * le délai est dépassé.
  */
 export async function cleanupExpired() {
   await ensureSchema();
@@ -76,7 +155,10 @@ export async function cleanupExpired() {
   await prisma.booking.updateMany({
     where: {
       status: {
-        in: ["PENDING_DM", "PENDING_CONFIRMATION"],
+        in: [
+          "PENDING_DM",
+          "PENDING_CONFIRMATION",
+        ],
       },
 
       expiresAt: {
@@ -94,22 +176,28 @@ export async function cleanupExpired() {
   });
 }
 
-export async function isAvailable(dt: Date) {
+/**
+ * Vérifie si un créneau est libre.
+ */
+export async function isAvailable(
+  dt: Date
+) {
   await cleanupExpired();
 
-  const booking = await prisma.booking.findFirst({
-    where: {
-      dateTime: dt,
+  const booking =
+    await prisma.booking.findFirst({
+      where: {
+        dateTime: dt,
 
-      status: {
-        in: [
-          "PENDING_DM",
-          "PENDING_CONFIRMATION",
-          "CONFIRMED",
-        ],
+        status: {
+          in: [
+            "PENDING_DM",
+            "PENDING_CONFIRMATION",
+            "CONFIRMED",
+          ],
+        },
       },
-    },
-  });
+    });
 
   return !booking;
 }

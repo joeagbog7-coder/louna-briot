@@ -1,87 +1,141 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { makeSlots, cleanupExpired } from "@/lib/slots";
+import {
+  makeSlots,
+  cleanupExpired,
+} from "@/lib/slots";
+import { formatParisTime } from "@/lib/datetime";
 
-export async function GET(req: NextRequest) {
-  const d = req.nextUrl.searchParams.get("date");
-
-  if (!d) {
-    return NextResponse.json(
-      { error: "date required" },
-      { status: 400 }
-    );
-  }
-
-  // Vérifie que la date demandée est valide
-  const requestedDate = new Date(`${d}T00:00:00`);
-
-  if (Number.isNaN(requestedDate.getTime())) {
-    return NextResponse.json(
-      { error: "invalid date" },
-      { status: 400 }
-    );
-  }
-
-  // Les créneaux sont générés uniquement par makeSlots()
-  // afin que les règles soient identiques partout sur le site.
-  const slots = makeSlots(requestedDate);
-
-  const now = new Date();
-
-  // Aucun créneau pour cette date
-  if (slots.length === 0) {
-    return NextResponse.json([]);
-  }
-
-  let booked = new Set<number>();
-
+export async function GET(
+  req: NextRequest
+) {
   try {
+    const d =
+      req.nextUrl.searchParams.get(
+        "date"
+      );
+
+    if (!d) {
+      return NextResponse.json(
+        {
+          error: "date required",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    // ==========================================================
+    // VALIDATION DE LA DATE
+    // ==========================================================
+
+    const requestedDate =
+      new Date(`${d}T12:00:00Z`);
+
+    if (
+      Number.isNaN(
+        requestedDate.getTime()
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error: "invalid date",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    // ==========================================================
+    // GÉNÉRATION DES CRÉNEAUX
+    // ==========================================================
+
+    const slots =
+      makeSlots(requestedDate);
+
+    if (slots.length === 0) {
+      return NextResponse.json([]);
+    }
+
+    const now = new Date();
+
+    // ==========================================================
+    // RÉSERVATIONS EXISTANTES
+    // ==========================================================
+
+    let booked =
+      new Set<number>();
+
     await cleanupExpired();
 
-    const bookings = await prisma.booking.findMany({
-      where: {
-        dateTime: {
-          in: slots,
+    const bookings =
+      await prisma.booking.findMany({
+        where: {
+          dateTime: {
+            in: slots,
+          },
+
+          status: {
+            in: [
+              "PENDING_DM",
+              "PENDING_CONFIRMATION",
+              "CONFIRMED",
+            ],
+          },
         },
 
-        status: {
-          in: [
-            "PENDING_DM",
-            "PENDING_CONFIRMATION",
-            "CONFIRMED",
-          ],
+        select: {
+          dateTime: true,
         },
-      },
+      });
 
-      select: {
-        dateTime: true,
-      },
-    });
+    // ==========================================================
+    // CORRECTION TYPESCRIPT
+    // ==========================================================
 
     booked = new Set(
       bookings.map(
-        (booking: { dateTime: Date }) =>
+        (
+          booking: {
+            dateTime: Date;
+          }
+        ) =>
           booking.dateTime.getTime()
       )
     );
+
+    // ==========================================================
+    // RÉPONSE
+    // ==========================================================
+
+    return NextResponse.json(
+      slots.map((slot) => ({
+        time:
+          formatParisTime(slot),
+
+        available:
+          slot > now &&
+          !booked.has(
+            slot.getTime()
+          ),
+      }))
+    );
   } catch (error) {
     console.error(
-      "Erreur lors de la vérification des réservations :",
+      "Erreur API slots :",
       error
     );
 
-    // Si la base est temporairement indisponible,
-    // les créneaux restent affichés.
-    // La réservation sera revérifiée au moment de la création.
+    return NextResponse.json(
+      {
+        error:
+          "Impossible de récupérer les créneaux.",
+      },
+      {
+        status: 500,
+      }
+    );
   }
-
-  return NextResponse.json(
-    slots.map((slot) => ({
-      time: slot.toTimeString().slice(0, 5),
-
-      available:
-        slot > now &&
-        !booked.has(slot.getTime()),
-    }))
-  );
 }

@@ -4,6 +4,7 @@ import {
   isAvailable,
   makeSlots,
 } from "@/lib/slots";
+import { parisLocalToDate } from "@/lib/datetime";
 import { z } from "zod";
 
 const PRICES = {
@@ -59,24 +60,45 @@ const PRICES = {
 
 const S = z.object({
   date: z.string(),
+
   time: z.string(),
-  name: z.string().min(2),
-  phone: z.string().optional(),
-  instagram: z.string().optional(),
-  service: z.string().min(1),
-  option: z.string().min(1),
+
+  name: z
+    .string()
+    .min(2),
+
+  phone: z
+    .string()
+    .optional(),
+
+  instagram: z
+    .string()
+    .optional(),
+
+  service: z
+    .string()
+    .min(1),
+
+  option: z
+    .string()
+    .min(1),
 });
 
-export async function POST(req: NextRequest) {
+export async function POST(
+  req: NextRequest
+) {
   try {
-    const body = await req.json();
+    const body =
+      await req.json();
 
-    const p = S.safeParse(body);
+    const p =
+      S.safeParse(body);
 
     if (!p.success) {
       return NextResponse.json(
         {
-          error: "Informations invalides.",
+          error:
+            "Informations invalides.",
         },
         {
           status: 400,
@@ -94,12 +116,14 @@ export async function POST(req: NextRequest) {
       option,
     } = p.data;
 
-    // ============================================================
-    // VÉRIFICATION DE LA PRESTATION
-    // ============================================================
+    // ==========================================================
+    // PRESTATION
+    // ==========================================================
 
     const servicePrices =
-      PRICES[service as keyof typeof PRICES];
+      PRICES[
+        service as keyof typeof PRICES
+      ];
 
     if (!servicePrices) {
       return NextResponse.json(
@@ -113,9 +137,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // VÉRIFICATION DE L'OPTION / LONGUEUR
-    // ============================================================
+    // ==========================================================
+    // OPTION
+    // ==========================================================
 
     const price =
       servicePrices[
@@ -134,15 +158,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // VÉRIFICATION DATE / HEURE
-    // ============================================================
+    // ==========================================================
+    // DATE + HEURE LOCALE PARIS
+    // ==========================================================
 
-    const dt = new Date(
-      `${date}T${time}:00`
-    );
+    let dt: Date;
 
-    if (isNaN(dt.getTime())) {
+    try {
+      dt =
+        parisLocalToDate(
+          date,
+          time
+        );
+    } catch {
       return NextResponse.json(
         {
           error:
@@ -154,15 +182,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // DATE MINIMUM : 7 SEPTEMBRE 2026
-    // ============================================================
+    // ==========================================================
+    // DATE MINIMUM
+    // ==========================================================
 
-    const firstBookingDate = new Date(
-      "2026-09-07T00:00:00"
-    );
+    const firstBookingDate =
+      parisLocalToDate(
+        "2026-09-07",
+        "00:00"
+      );
 
-    if (dt < firstBookingDate) {
+    if (
+      dt < firstBookingDate
+    ) {
       return NextResponse.json(
         {
           error:
@@ -174,26 +206,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // VÉRIFICATION DU CRÉNEAU AUTORISÉ
-    // ============================================================
-    //
-    // Samedi :
-    // 09:30 / 13:30
-    //
-    // Dimanche :
-    // 09:30
-    //
-    // Lundi / Mardi :
-    // aucun rendez-vous
-    //
-    // Mercredi / Jeudi / Vendredi :
-    // 09:30 / 13:30 / 17:30
-    // ============================================================
+    // ==========================================================
+    // VÉRIFICATION CRÉNEAU AUTORISÉ
+    // ==========================================================
 
-    const allowedSlots = makeSlots(
-      new Date(`${date}T00:00:00`)
-    );
+    const allowedSlots =
+      makeSlots(dt);
 
     const isAllowedTime =
       allowedSlots.some(
@@ -214,11 +232,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // CRÉNEAU DÉJÀ PASSÉ
-    // ============================================================
+    // ==========================================================
+    // CRÉNEAU PASSÉ
+    // ==========================================================
 
-    if (dt <= new Date()) {
+    if (
+      dt <= new Date()
+    ) {
       return NextResponse.json(
         {
           error:
@@ -230,9 +250,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // VÉRIFICATION QUE LE CRÉNEAU EST LIBRE
-    // ============================================================
+    // ==========================================================
+    // CRÉNEAU LIBRE
+    // ==========================================================
 
     const available =
       await isAvailable(dt);
@@ -249,26 +269,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ============================================================
-    // DÉLAI DE 72 HEURES
-    // ============================================================
-    //
-    // La cliente dispose de 72 heures pour effectuer
-    // le virement de l'acompte de 15 €.
-    //
-    // Après 72 heures sans paiement signalé,
-    // la réservation peut être automatiquement expirée.
-    // ============================================================
+    // ==========================================================
+    // DÉLAI DE PAIEMENT : 72H
+    // ==========================================================
 
     const paymentDeadline =
       new Date(
         Date.now() +
-          72 * 60 * 60 * 1000
+          72 *
+            60 *
+            60 *
+            1000
       );
 
-    // ============================================================
+    // ==========================================================
     // CRÉATION DE LA RÉSERVATION
-    // ============================================================
+    // ==========================================================
 
     const booking =
       await prisma.booking.create({
@@ -293,33 +309,17 @@ export async function POST(req: NextRequest) {
           agreedPrice:
             price,
 
-          // ======================================================
-          // ACOMPTE FIXE
-          // ======================================================
-
           depositAmount:
             15,
 
-          // ======================================================
-          // PAIEMENT EN ATTENTE
-          // ======================================================
-
           paymentStatus:
             "PENDING",
-
-          // ======================================================
-          // DÉLAI GLOBAL : 72 H
-          // ======================================================
 
           expiresAt:
             paymentDeadline,
 
           paymentDeadline:
             paymentDeadline,
-
-          // ======================================================
-          // VÉRIFICATION DU VIREMENT
-          // ======================================================
 
           paymentVerificationDeadline:
             null,
@@ -338,9 +338,9 @@ export async function POST(req: NextRequest) {
         },
       });
 
-    // ============================================================
+    // ==========================================================
     // RÉPONSE
-    // ============================================================
+    // ==========================================================
 
     return NextResponse.json({
       id:
