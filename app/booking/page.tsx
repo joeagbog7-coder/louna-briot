@@ -381,7 +381,9 @@ export default function Booking() {
     }
 
     if (price === null) {
-      setErr("Le prix n'a pas pu être déterminé.");
+      setErr(
+        "Le prix n'a pas pu être déterminé."
+      );
       return;
     }
 
@@ -397,6 +399,11 @@ export default function Booking() {
 
     if (!name.trim()) {
       setErr("Indique ton prénom.");
+      return;
+    }
+
+    if (!phone.trim()) {
+      setErr("Indique ton numéro de téléphone.");
       return;
     }
 
@@ -1063,6 +1070,113 @@ export default function Booking() {
                     </p>
                   </div>
                 )}
+
+              {/* ==================================================
+                  POLITIQUES DE RÉSERVATION
+              ================================================== */}
+
+              <div
+                style={{
+                  marginTop: 18,
+                  padding: "20px 18px",
+                  borderRadius: 14,
+                  background:
+                    "rgba(255, 255, 255, 0.04)",
+                  border:
+                    "1px solid rgba(255, 255, 255, 0.12)",
+                }}
+              >
+                <p
+                  className="label"
+                  style={{
+                    marginBottom: 16,
+                  }}
+                >
+                  POLITIQUES DE RÉSERVATION
+                </p>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 14,
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <strong>
+                      Mèches :
+                    </strong>{" "}
+                    les mèches sont fournies
+                    à la demande.
+                  </p>
+
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <strong>
+                      Mèches apportées par la cliente :
+                    </strong>{" "}
+                    seules les mèches étirées
+                    sont acceptées.
+                  </p>
+
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <strong>
+                      Retard :
+                    </strong>{" "}
+                    en cas de retard, le
+                    rendez-vous est automatiquement
+                    annulé.
+                  </p>
+
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <strong>
+                      Annulation :
+                    </strong>{" "}
+                    le rendez-vous peut être
+                    annulé jusqu'à 48 heures
+                    à l'avance.
+                  </p>
+
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <strong>
+                      Acompte :
+                    </strong>{" "}
+                    l'acompte de {DEPOSIT} €
+                    est non remboursable,
+                    y compris en cas d'annulation
+                    dans le délai autorisé.
+                  </p>
+                </div>
+              </div>
 
               {/* ==================================================
                   BOUTON
