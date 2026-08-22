@@ -230,18 +230,18 @@ export default function Client({
                     await response.json();
 
                   /*
-                   * Une date n'apparaît que si elle possède
-                   * des créneaux et que TOUS ses créneaux sont pris.
-                   *
-                   * Les jours sans créneau (ex. jours non travaillés)
-                   * ne sont donc pas considérés comme "complets".
+                   * Une date n'apparaît que si elle
+                   * possède AU MOINS un créneau libre.
                    */
 
-                  if (
-                    slots.length === 0 ||
+                  const hasAvailableSlot =
                     slots.some(
-                      (slot) => slot.available
-                    )
+                      (slot) =>
+                        slot.available
+                    );
+
+                  if (
+                    !hasAvailableSlot
                   ) {
                     return null;
                   }
@@ -1580,21 +1580,88 @@ export default function Client({
 
                     <div
                       style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8,
-                        padding: "9px 13px",
-                        borderRadius: 999,
-                        background:
-                          "rgba(180, 60, 60, 0.10)",
-                        border:
-                          "1px solid rgba(180, 60, 60, 0.22)",
-                        color: "#9a3030",
-                        fontWeight: 700,
-                        fontSize: 14,
+                        display:
+                          "flex",
+
+                        flexWrap:
+                          "wrap",
+
+                        gap: 10,
                       }}
                     >
-                      🔴 Complet
+                      {day.slots.map(
+                        (
+                          slot
+                        ) => (
+                          <div
+                            key={
+                              slot.time
+                            }
+                            style={{
+                              display:
+                                "flex",
+
+                              alignItems:
+                                "center",
+
+                              gap: 7,
+
+                              padding:
+                                "9px 13px",
+
+                              borderRadius:
+                                999,
+
+                              background:
+                                slot.available
+                                  ? "rgba(70, 150, 90, 0.12)"
+                                  : "rgba(180, 60, 60, 0.10)",
+
+                              border:
+                                slot.available
+                                  ? "1px solid rgba(70, 150, 90, 0.25)"
+                                  : "1px solid rgba(180, 60, 60, 0.22)",
+
+                              color:
+                                slot.available
+                                  ? "#26713a"
+                                  : "#9a3030",
+
+                              fontWeight:
+                                700,
+
+                              fontSize:
+                                14,
+                            }}
+                          >
+                            <span>
+                              {slot.available
+                                ? "🟢"
+                                : "🔴"}
+                            </span>
+
+                            <span>
+                              {
+                                slot.time
+                              }
+                            </span>
+
+                            <small
+                              style={{
+                                fontWeight:
+                                  500,
+
+                                opacity:
+                                  0.8,
+                              }}
+                            >
+                              {slot.available
+                                ? "Disponible"
+                                : "Réservé"}
+                            </small>
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 )
