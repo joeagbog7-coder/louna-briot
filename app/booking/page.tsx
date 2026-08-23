@@ -563,6 +563,49 @@ export default function Booking() {
               Choisis ta coiffure, ta longueur
               et ton créneau.
             </p>
+
+            {/* ==================================================
+                RETROUVER UNE RÉSERVATION
+            ================================================== */}
+
+            <div
+              className="card"
+              style={{
+                marginTop: 18,
+                textAlign: "center",
+              }}
+            >
+              <p
+                className="label"
+                style={{
+                  marginBottom: 8,
+                }}
+              >
+                DÉJÀ UNE RÉSERVATION ?
+              </p>
+
+              <p
+                className="muted"
+                style={{
+                  marginBottom: 14,
+                }}
+              >
+                Retrouve ton rendez-vous avec
+                le numéro de téléphone utilisé
+                lors de ta réservation.
+              </p>
+
+              <Link
+                href="/booking/retrouver"
+                className="btn secondary"
+                style={{
+                  display: "inline-block",
+                  textDecoration: "none",
+                }}
+              >
+                🔎 Retrouver ma réservation →
+              </Link>
+            </div>
           </div>
 
           <form onSubmit={go}>

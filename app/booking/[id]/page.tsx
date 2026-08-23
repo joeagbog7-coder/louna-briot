@@ -94,6 +94,21 @@ export default function BookingDetails() {
     });
   }
 
+  function isAddressVisible(dateString: string) {
+    const appointment = new Date(dateString);
+    const now = new Date();
+
+    if (Number.isNaN(appointment.getTime())) {
+      return false;
+    }
+
+    const hoursUntil =
+      (appointment.getTime() - now.getTime()) /
+      (1000 * 60 * 60);
+
+    return hoursUntil <= 24;
+  }
+
   /*
    * ============================================================
    * CHARGER LA RÉSERVATION
@@ -302,6 +317,22 @@ export default function BookingDetails() {
       booking.dateTime
     );
 
+  const addressVisible =
+    isAddressVisible(booking.dateTime);
+
+  const appointmentDate =
+    new Date(booking.dateTime);
+
+  const hoursUntilAppointment =
+    appointmentDate.getTime() > Date.now()
+      ? (appointmentDate.getTime() - Date.now()) /
+        (1000 * 60 * 60)
+      : 0;
+
+  const canCancel =
+    hoursUntilAppointment >= 48 &&
+    booking.status !== "CANCELLED";
+
   const deadline =
     booking.paymentDeadline
       ? new Date(
@@ -475,6 +506,69 @@ export default function BookingDetails() {
                   Merci et à bientôt chez
                   Braid by Joelle.
                 </p>
+              </div>
+
+              <div className="card">
+                <p>
+                  <b>📍 Adresse du rendez-vous</b>
+                </p>
+
+                {addressVisible ? (
+                  <>
+                    <p>
+                      129 rue Châtillon,
+                      35000 Rennes
+                    </p>
+
+                    <p>
+                      🔔 À votre arrivée,
+                      sonnez à l’interphone
+                      <b> « Medelinne »</b>.
+                    </p>
+                  </>
+                ) : (
+                  <p className="muted">
+                    🔒 L’adresse sera disponible
+                    ici la veille de votre
+                    rendez-vous.
+                  </p>
+                )}
+              </div>
+
+              <div className="card">
+                {canCancel ? (
+                  <>
+                    <p>
+                      <b>❌ Besoin d’annuler ?</b>
+                    </p>
+
+                    <p className="muted">
+                      Vous pouvez annuler votre
+                      rendez-vous jusqu’à 48 h
+                      avant. L’acompte de 15 € reste
+                      non remboursable.
+                    </p>
+
+                    <button
+                      className="btn"
+                      disabled={processing}
+                      onClick={() =>
+                        action("customer_cancel")
+                      }
+                    >
+                      {processing
+                        ? "Annulation..."
+                        : "Annuler ma réservation"}
+                    </button>
+                  </>
+                ) : (
+                  <p className="muted">
+                    🔒 L’annulation en ligne n’est
+                    plus disponible à moins de 48 h
+                    du rendez-vous. Contactez Joelle
+                    pour toute demande.
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -909,6 +1003,17 @@ export default function BookingDetails() {
                     {booking.agreedPrice} €
                   </p>
                 )}
+            </div>
+
+            <div className="card">
+              <p>
+                <b>📍 Adresse du rendez-vous</b>
+              </p>
+
+              <p className="muted">
+                🔒 L’adresse sera disponible ici
+                la veille de votre rendez-vous.
+              </p>
             </div>
 
             <p className="muted">

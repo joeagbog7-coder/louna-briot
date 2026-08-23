@@ -32,7 +32,13 @@ model Booking {
   confirmedAt       DateTime?
 
   expiresAt         DateTime?
+
+  // Ancien champ conservé pour ne pas casser l'existant
   reminderSentAt    DateTime?
+
+  // Nouveaux rappels SMS
+  reminder48hSentAt DateTime?
+  reminder24hSentAt DateTime?
 
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
@@ -57,6 +63,7 @@ enum PaymentStatus {
   PAID
   EXPIRED
 }
+
 model PushSubscription {
   id        String   @id @default(cuid())
   endpoint  String   @unique

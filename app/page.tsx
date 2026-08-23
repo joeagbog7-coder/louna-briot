@@ -55,12 +55,57 @@ export default function Home() {
             <span>◎ Braid_by_joelle</span>
           </div>
 
+          {/* ================= PRENDRE RENDEZ-VOUS ================= */}
+
           <Link
             href="/booking"
             className="hero-button"
           >
             Prendre rendez-vous ↗
           </Link>
+
+          {/* ================= RETROUVER UNE RÉSERVATION ================= */}
+
+          <div
+            style={{
+              marginTop: "14px",
+              textAlign: "center",
+            }}
+          >
+            <Link
+              href="/booking/retrouver"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "7px",
+                minWidth: "230px",
+                padding: "11px 18px",
+                borderRadius: "999px",
+                background:
+                  "rgba(247, 235, 239, 0.96)",
+                border:
+                  "1px solid rgba(190, 145, 160, 0.35)",
+                color: "#2b2427",
+                textDecoration: "none",
+                fontSize: "13px",
+                fontWeight: 600,
+                letterSpacing: "0.01em",
+                boxShadow:
+                  "0 5px 18px rgba(70, 45, 55, 0.08)",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "15px",
+                }}
+              >
+                🔎
+              </span>
+
+              Retrouver ma réservation
+            </Link>
+          </div>
 
         </div>
 

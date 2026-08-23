@@ -146,12 +146,42 @@ export async function PATCH(
     ) {
       if (
         booking.status ===
-        "CONFIRMED"
+        "CANCELLED"
       ) {
         return NextResponse.json(
           {
             error:
-              "Ce rendez-vous est déjà confirmé. Contacte Joelle pour toute modification.",
+              "Cette réservation est déjà annulée.",
+          },
+          { status: 409 }
+        );
+      }
+
+      if (
+        booking.status ===
+          "EXPIRED"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Cette réservation a expiré et ne peut plus être annulée.",
+          },
+          { status: 409 }
+        );
+      }
+
+      const hoursUntilAppointment =
+        (booking.dateTime.getTime() -
+          Date.now()) /
+        (1000 * 60 * 60);
+
+      if (
+        hoursUntilAppointment < 48
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "L’annulation en ligne est possible jusqu’à 48 h avant le rendez-vous. Contacte Joelle pour toute demande.",
           },
           { status: 409 }
         );
@@ -170,6 +200,15 @@ export async function PATCH(
               "PAID"
                 ? "PAID"
                 : booking.paymentStatus,
+
+            expiresAt:
+              null,
+
+            paymentDeadline:
+              null,
+
+            paymentVerificationDeadline:
+              null,
           },
         });
 
