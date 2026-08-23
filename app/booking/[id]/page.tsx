@@ -509,29 +509,72 @@ export default function BookingDetails() {
               </div>
 
               <div className="card">
-                <p>
-                  <b>📍 Adresse du rendez-vous</b>
-                </p>
-
                 {addressVisible ? (
                   <>
                     <p>
-                      129 rue Châtillon,
+                      ✨ <b>Merci pour votre réservation chez Braid_by_Joelle !</b>
+                    </p>
+
+                    <p>
+                      📍 <b>Adresse :</b> 129 rue de Châtillon,
                       35000 Rennes
                     </p>
 
                     <p>
-                      🔔 À votre arrivée,
-                      sonnez à l’interphone
-                      <b> « Medelinne »</b>.
+                      🕡 <b>Rendez-vous :</b>{" "}
+                      {formattedDate}
+                    </p>
+
+                    <p>
+                      ⏰ Merci d’arriver <b>5 minutes en avance</b>.
+                      À votre arrivée, sonnez à <b>Merienne</b> sur l’interphone.
+                    </p>
+
+                    <p>
+                      ➡️ Je suis au <b>1er étage, porte de gauche</b>.
+                      Une fois devant la porte, sonnez à nouveau,
+                      et je viendrai vous ouvrir.
+                    </p>
+
+                    <p>
+                      💇🏾 <b>Cheveux propres, secs, démêlés et mèches déjà étirées.</b>
+                    </p>
+
+                    <p>
+                      💰 <b>Tarif :</b>{" "}
+                      {booking.agreedPrice !== null &&
+                      booking.agreedPrice !== undefined
+                        ? `${booking.agreedPrice} €`
+                        : "à confirmer"}{" "}
+                      (espèces uniquement, merci de prévoir l’appoint).
+                    </p>
+
+                    <p>
+                      🤫 Merci de rester discret(e) en entrant et en sortant
+                      et <b>pas de retard svp</b>.
+                    </p>
+
+                    <p>
+                      Merci et à bientôt 🤎
                     </p>
                   </>
                 ) : (
-                  <p className="muted">
-                    🔒 L’adresse sera disponible
-                    ici la veille de votre
-                    rendez-vous.
-                  </p>
+                  <>
+                    <p>
+                      <b>📍 Adresse et consignes du rendez-vous</b>
+                    </p>
+
+                    <p className="muted">
+                      🔒 L’adresse et les consignes d’arrivée seront
+                      disponibles ici <b>la veille de votre rendez-vous</b>.
+                    </p>
+
+                    <p className="muted">
+                      Vous n’avez pas besoin de conserver un nouveau lien :
+                      revenez simplement sur cette page la veille de votre
+                      rendez-vous pour retrouver toutes les informations.
+                    </p>
+                  </>
                 )}
               </div>
 
