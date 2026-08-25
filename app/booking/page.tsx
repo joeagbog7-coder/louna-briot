@@ -146,6 +146,16 @@ const SERVICES: Service[] = [
       },
     ],
   },
+
+  {
+    name: "Crochet",
+    options: [
+      {
+        name: "Standard",
+        price: 40,
+      },
+    ],
+  },
 ];
 
 const DEPOSIT = 15;
@@ -841,8 +851,7 @@ export default function Booking() {
               >
                 <p className="label">
                   2. CHOISIS TA{" "}
-                  {service ===
-                  "Jada Braid"
+                  {service === "Jada Braid" || service === "Crochet"
                     ? "VARIANTE"
                     : "LONGUEUR"}
                 </p>
