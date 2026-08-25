@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Booking = {
   id: string;
@@ -14,34 +15,15 @@ type Booking = {
   paymentStatus: string;
 };
 
-function formatDate(dateString: string) {
-  const date = new Date(dateString);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Date invalide";
-  }
-
-  return date.toLocaleString("fr-FR", {
-    timeZone: "Europe/Paris",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
 export default function RetrouverReservation() {
+  const router = useRouter();
+
   const [phone, setPhone] = useState("");
-  const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function search() {
     setError("");
-    setBookings([]);
 
     if (!phone.trim()) {
       setError("Indique ton numéro de téléphone.");
@@ -65,7 +47,9 @@ export default function RetrouverReservation() {
         }
       );
 
-      const data = await response.json().catch(() => ({}));
+      const data = await response
+        .json()
+        .catch(() => ({}));
 
       if (!response.ok) {
         setError(
@@ -75,13 +59,28 @@ export default function RetrouverReservation() {
         return;
       }
 
-      setBookings(data?.bookings || []);
+      const foundBookings: Booking[] =
+        data?.bookings || [];
 
-      if (!data?.bookings?.length) {
+      if (foundBookings.length === 0) {
         setError(
           "Aucune réservation à venir n’a été trouvée avec ce numéro."
         );
+        return;
       }
+
+      /*
+       * Une réservation trouvée :
+       * on va directement sur la grande page
+       * de la réservation.
+       */
+      if (foundBookings.length >= 1) {
+        router.push(
+          `/booking/${foundBookings[0].id}`
+        );
+        return;
+      }
+
     } catch (error) {
       console.error(
         "Erreur recherche réservation :",
@@ -98,27 +97,44 @@ export default function RetrouverReservation() {
 
   return (
     <>
+      {/* ================= NAVIGATION ================= */}
+
       <header className="nav">
-        <a
+
+        <Link
           className="brand"
           href="/"
         >
           Braid <i>by joelle</i>
+        </Link>
+
+        <a
+          href="/booking"
+          style={{
+            position: "relative",
+            zIndex: 10,
+            cursor: "pointer",
+          }}
+        >
+          Réserver
         </a>
 
-        <Link href="/booking">
-          Réserver
-        </Link>
       </header>
 
+
+      {/* ================= RECHERCHE ================= */}
+
       <section className="booking">
+
         <div
           className="container"
           style={{
             maxWidth: 700,
           }}
         >
+
           <div className="section-title">
+
             <p className="eyebrow">
               MA RÉSERVATION
             </p>
@@ -131,9 +147,12 @@ export default function RetrouverReservation() {
               Entre le numéro de téléphone
               utilisé lors de ta réservation.
             </p>
+
           </div>
 
+
           <div className="card">
+
             <p className="label">
               NUMÉRO DE TÉLÉPHONE
             </p>
@@ -177,103 +196,11 @@ export default function RetrouverReservation() {
                 ? "Recherche..."
                 : "Retrouver ma réservation →"}
             </button>
+
           </div>
 
-          {bookings.length > 0 && (
-            <div
-              style={{
-                marginTop: 18,
-              }}
-            >
-              <p className="label">
-                TES RENDEZ-VOUS À VENIR
-              </p>
 
-              {bookings.map((booking) => (
-                <div
-                  className="card"
-                  key={booking.id}
-                  style={{
-                    marginTop: 12,
-                  }}
-                >
-                  <h3
-                    style={{
-                      marginBottom: 8,
-                    }}
-                  >
-                    {formatDate(
-                      booking.dateTime
-                    )}
-                  </h3>
-
-                  {booking.service && (
-                    <p>
-                      <b>Prestation :</b>{" "}
-                      {booking.service}
-                    </p>
-                  )}
-
-                  {booking.agreedPrice !==
-                    null &&
-                    booking.agreedPrice !==
-                      undefined && (
-                      <p>
-                        <b>Prix :</b>{" "}
-                        {booking.agreedPrice} €
-                      </p>
-                    )}
-
-                  <p>
-                    <b>Acompte :</b>{" "}
-                    {booking.depositAmount} €
-                  </p>
-
-                  <div
-                    style={{
-                      marginTop: 16,
-                      padding: "14px 16px",
-                      borderRadius: 12,
-                      border:
-                        "1px solid rgba(255, 255, 255, 0.12)",
-                    }}
-                  >
-                    <p
-                      style={{
-                        margin: 0,
-                        lineHeight: 1.6,
-                      }}
-                    >
-                      📍 <b>Adresse du rendez-vous</b>
-                    </p>
-
-                    <p
-                      className="muted"
-                      style={{
-                        marginBottom: 0,
-                      }}
-                    >
-                      🔒 L’adresse sera disponible
-                      sur ta réservation la veille
-                      du rendez-vous.
-                    </p>
-                  </div>
-
-                  <Link
-                    href={`/booking/${booking.id}`}
-                    className="btn primary"
-                    style={{
-                      display: "inline-block",
-                      marginTop: 16,
-                      textDecoration: "none",
-                    }}
-                  >
-                    Voir ma réservation →
-                  </Link>
-                </div>
-              ))}
-            </div>
-          )}
+          {/* ================= INFORMATION ================= */}
 
           <div
             className="card"
@@ -281,6 +208,7 @@ export default function RetrouverReservation() {
               marginTop: 18,
             }}
           >
+
             <p
               className="muted"
               style={{
@@ -288,14 +216,18 @@ export default function RetrouverReservation() {
                 lineHeight: 1.6,
               }}
             >
-              💡 <b>Bon à savoir :</b> garde cette
-              page en favori. La veille de ton
-              rendez-vous, tu pourras revenir ici
-              et retrouver facilement toutes les
-              informations de ton rendez-vous.
+              💡 <b>Bon à savoir :</b> après avoir
+              retrouvé ta réservation, tu accéderas
+              directement à ta page personnelle.
+              La veille de ton rendez-vous, tu y
+              retrouveras l’adresse et toutes les
+              consignes pour ton arrivée.
             </p>
+
           </div>
+
         </div>
+
       </section>
     </>
   );
