@@ -57,11 +57,7 @@ const PRICES = {
     Fesses: 85,
   },
 
-  // ==========================================================
-  // NOUVELLES COIFFURES
-  // ==========================================================
-
-  "Knotless Braid": {
+  "Knotess Braid": {
     "Mi-dos": 60,
     "Bas du dos": 70,
   },
@@ -77,12 +73,16 @@ const PRICES = {
     "Mi-dos": 60,
   },
 
-  "Nattes collées": {
-    "À partir de 30 € selon le motif": 30,
+  "Natte collée": {
+    "À partir de": 30,
   },
 
   "Miracle Knots Braid": {
     Standard: 60,
+  },
+
+  "Crochet": {
+    Standard: 40,
   },
 } as const;
 
