@@ -7,13 +7,7 @@ import {
 import { parisLocalToDate } from "@/lib/datetime";
 import { z } from "zod";
 
-/*
- * ============================================================
- * TARIFS
- * ============================================================
- */
-
-const PRICES: Record<string, Record<string, number>> = {
+const PRICES = {
   "Boho French Curl": {
     Court: 55,
     "Mi-dos": 65,
@@ -63,11 +57,9 @@ const PRICES: Record<string, Record<string, number>> = {
     Fesses: 85,
   },
 
-  /*
-   * ==========================================================
-   * NOUVELLES COIFFURES
-   * ==========================================================
-   */
+  // ==========================================================
+  // NOUVELLES COIFFURES
+  // ==========================================================
 
   "Knotless Braid": {
     "Mi-dos": 60,
@@ -86,27 +78,9 @@ const PRICES: Record<string, Record<string, number>> = {
   },
 
   "Nattes collées": {
-    "À partir de": 30,
+    "À partir de 30 € selon le motif": 30,
   },
-};
-
-/*
- * ============================================================
- * SUPPLÉMENTS
- * ============================================================
- */
-
-const DEPOSIT = 15;
-
-const SMALL_SIZE_EXTRA = 10;
-
-const MOTIF_EXTRA = 10;
-
-/*
- * ============================================================
- * VALIDATION DES DONNÉES REÇUES
- * ============================================================
- */
+} as const;
 
 const S = z.object({
   date: z.string(),
@@ -132,63 +106,19 @@ const S = z.object({
   option: z
     .string()
     .min(1),
-
-  /*
-   * Taille plus petite :
-   * +10 €
-   */
-  smallSize: z
-    .boolean()
-    .optional()
-    .default(false),
-
-  /*
-   * Motif :
-   * +10 €
-   *
-   * Utilisé uniquement pour
-   * les nattes collées.
-   */
-  motif: z
-    .boolean()
-    .optional()
-    .default(false),
 });
-
-/*
- * ============================================================
- * POST
- * ============================================================
- */
 
 export async function POST(
   req: NextRequest
 ) {
   try {
-    /*
-     * ========================================================
-     * LECTURE DU BODY
-     * ========================================================
-     */
-
     const body =
       await req.json();
-
-    /*
-     * ========================================================
-     * VALIDATION
-     * ========================================================
-     */
 
     const p =
       S.safeParse(body);
 
     if (!p.success) {
-      console.error(
-        "Données réservation invalides :",
-        p.error.flatten()
-      );
-
       return NextResponse.json(
         {
           error:
@@ -208,15 +138,11 @@ export async function POST(
       instagram,
       service,
       option,
-      smallSize,
-      motif,
     } = p.data;
 
-    /*
-     * ========================================================
-     * PRESTATION
-     * ========================================================
-     */
+    // ==========================================================
+    // PRESTATION
+    // ==========================================================
 
     const servicePrices =
       PRICES[
@@ -235,11 +161,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * OPTION / LONGUEUR
-     * ========================================================
-     */
+    // ==========================================================
+    // OPTION
+    // ==========================================================
 
     const price =
       servicePrices[
@@ -258,58 +182,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * CALCUL DU PRIX FINAL
-     * ========================================================
-     *
-     * IMPORTANT :
-     * Le prix est recalculé ici côté serveur.
-     *
-     * On ne fait donc pas confiance au prix
-     * envoyé par le navigateur.
-     */
-
-    let finalPrice = price;
-
-    /*
-     * Taille plus petite
-     * +10 €
-     */
-
-    if (smallSize) {
-      finalPrice += SMALL_SIZE_EXTRA;
-    }
-
-    /*
-     * Motif
-     * +10 €
-     *
-     * Le motif est autorisé uniquement
-     * pour les nattes collées.
-     */
-
-    if (motif) {
-      if (service !== "Nattes collées") {
-        return NextResponse.json(
-          {
-            error:
-              "Le supplément motif est disponible uniquement pour les nattes collées.",
-          },
-          {
-            status: 400,
-          }
-        );
-      }
-
-      finalPrice += MOTIF_EXTRA;
-    }
-
-    /*
-     * ========================================================
-     * DATE + HEURE LOCALE PARIS
-     * ========================================================
-     */
+    // ==========================================================
+    // DATE + HEURE LOCALE PARIS
+    // ==========================================================
 
     let dt: Date;
 
@@ -331,11 +206,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * DATE MINIMUM
-     * ========================================================
-     */
+    // ==========================================================
+    // DATE MINIMUM
+    // ==========================================================
 
     const firstBookingDate =
       parisLocalToDate(
@@ -357,11 +230,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * VÉRIFICATION DU CRÉNEAU AUTORISÉ
-     * ========================================================
-     */
+    // ==========================================================
+    // VÉRIFICATION CRÉNEAU AUTORISÉ
+    // ==========================================================
 
     const allowedSlots =
       makeSlots(dt);
@@ -385,11 +256,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * CRÉNEAU PASSÉ
-     * ========================================================
-     */
+    // ==========================================================
+    // CRÉNEAU PASSÉ
+    // ==========================================================
 
     if (
       dt <= new Date()
@@ -405,11 +274,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * VÉRIFICATION DISPONIBILITÉ
-     * ========================================================
-     */
+    // ==========================================================
+    // CRÉNEAU LIBRE
+    // ==========================================================
 
     const available =
       await isAvailable(dt);
@@ -426,11 +293,9 @@ export async function POST(
       );
     }
 
-    /*
-     * ========================================================
-     * DÉLAI DE PAIEMENT : 72H
-     * ========================================================
-     */
+    // ==========================================================
+    // DÉLAI DE PAIEMENT : 72H
+    // ==========================================================
 
     const paymentDeadline =
       new Date(
@@ -441,37 +306,9 @@ export async function POST(
             1000
       );
 
-    /*
-     * ========================================================
-     * NOM COMPLET DE LA PRESTATION
-     * ========================================================
-     */
-
-    let serviceLabel =
-      `${service} — ${option}`;
-
-    /*
-     * Ajouter les options au résumé
-     */
-
-    if (smallSize) {
-      serviceLabel +=
-        " — Taille plus petite";
-    }
-
-    if (
-      motif &&
-      service === "Nattes collées"
-    ) {
-      serviceLabel +=
-        " — Motif";
-    }
-
-    /*
-     * ========================================================
-     * CRÉATION DE LA RÉSERVATION
-     * ========================================================
-     */
+    // ==========================================================
+    // CRÉATION DE LA RÉSERVATION
+    // ==========================================================
 
     const booking =
       await prisma.booking.create({
@@ -490,32 +327,14 @@ export async function POST(
           status:
             "PENDING_CONFIRMATION",
 
-          /*
-           * Exemple :
-           *
-           * Marley Twist — Fesses
-           *
-           * ou :
-           *
-           * Nattes collées — À partir de — Motif
-           */
-
           service:
-            serviceLabel,
-
-          /*
-           * PRIX FINAL CALCULÉ CÔTÉ SERVEUR
-           */
+            `${service} — ${option}`,
 
           agreedPrice:
-            finalPrice,
-
-          /*
-           * ACOMPTE
-           */
+            price,
 
           depositAmount:
-            DEPOSIT,
+            15,
 
           paymentStatus:
             "PENDING",
@@ -543,24 +362,21 @@ export async function POST(
         },
       });
 
-    /*
-     * ========================================================
-     * RÉPONSE
-     * ========================================================
-     */
+    // ==========================================================
+    // RÉPONSE
+    // ==========================================================
 
     return NextResponse.json({
       id:
         booking.id,
 
       service:
-        serviceLabel,
+        `${service} — ${option}`,
 
-      price:
-        finalPrice,
+      price,
 
       depositAmount:
-        DEPOSIT,
+        15,
 
       paymentDeadline:
         booking.paymentDeadline,

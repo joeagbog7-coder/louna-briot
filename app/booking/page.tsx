@@ -130,14 +130,12 @@ const SERVICES: Service[] = [
   {
     name: "Nattes collées",
     options: [
-      { name: "À partir de", price: 30 },
+      { name: "À partir de 30 € selon le motif", price: 30 },
     ],
   },
 ];
 
 const DEPOSIT = 15;
-const SMALL_SIZE_EXTRA = 10;
-const MOTIF_EXTRA = 10;
 
 export default function Booking() {
   const r = useRouter();
@@ -152,9 +150,6 @@ export default function Booking() {
 
   const [basePrice, setBasePrice] = useState<number | null>(null);
   const [price, setPrice] = useState<number | null>(null);
-
-  const [smallSize, setSmallSize] = useState(false);
-  const [motif, setMotif] = useState(false);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -176,28 +171,13 @@ export default function Booking() {
 
   /*
    * ============================================================
-   * RECALCUL DU PRIX
+   * PRIX
    * ============================================================
    */
 
   useEffect(() => {
-    if (basePrice === null) {
-      setPrice(null);
-      return;
-    }
-
-    let finalPrice = basePrice;
-
-    if (smallSize) {
-      finalPrice += SMALL_SIZE_EXTRA;
-    }
-
-    if (motif && service === "Nattes collées") {
-      finalPrice += MOTIF_EXTRA;
-    }
-
-    setPrice(finalPrice);
-  }, [basePrice, smallSize, motif, service]);
+    setPrice(basePrice);
+  }, [basePrice]);
 
   /*
    * ============================================================
@@ -251,9 +231,6 @@ export default function Booking() {
 
     setBasePrice(null);
     setPrice(null);
-
-    setSmallSize(false);
-    setMotif(false);
 
     setErr("");
   }
@@ -548,13 +525,8 @@ export default function Booking() {
             instagram,
             service,
             option,
-
-            // Informations supplémentaires
-            // pour le calcul du tarif.
             price,
             basePrice,
-            smallSize,
-            motif,
           }),
         }
       );
@@ -813,118 +785,33 @@ export default function Booking() {
                 </div>
 
                 {/* ==================================================
-                    TAILLE PLUS PETITE
-                ================================================== */}
-
-                <div
-                  style={{
-                    marginTop: 18,
-                    padding: "16px 18px",
-                    borderRadius: 12,
-                    border:
-                      "1px solid rgba(255, 255, 255, 0.12)",
-                  }}
-                >
-                  <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={smallSize}
-                      onChange={(e) =>
-                        setSmallSize(
-                          e.target.checked
-                        )
-                      }
-                    />
-
-                    <span>
-                      Taille plus petite
-                      <strong
-                        style={{
-                          marginLeft: 6,
-                        }}
-                      >
-                        +10 €
-                      </strong>
-                    </span>
-                  </label>
-
-                  <p
-                    className="muted"
-                    style={{
-                      margin:
-                        "8px 0 0 28px",
-                      fontSize: 13,
-                    }}
-                  >
-                    NB : si tu souhaites
-                    une taille plus petite,
-                    un supplément de 10 €
-                    est ajouté au tarif.
-                  </p>
-                </div>
-
-                {/* ==================================================
-                    MOTIF — NATTES COLLÉES UNIQUEMENT
+                    INFORMATION NATTES COLLÉES
                 ================================================== */}
 
                 {service ===
                   "Nattes collées" && (
                   <div
                     style={{
-                      marginTop: 12,
-                      padding: "16px 18px",
+                      marginTop: 16,
+                      padding: "14px 18px",
                       borderRadius: 12,
+                      background:
+                        "rgba(255, 255, 255, 0.04)",
                       border:
                         "1px solid rgba(255, 255, 255, 0.12)",
                     }}
                   >
-                    <label
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        cursor: "pointer",
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={motif}
-                        onChange={(e) =>
-                          setMotif(
-                            e.target.checked
-                          )
-                        }
-                      />
-
-                      <span>
-                        Ajouter un motif
-                        <strong
-                          style={{
-                            marginLeft: 6,
-                          }}
-                        >
-                          +10 €
-                        </strong>
-                      </span>
-                    </label>
-
                     <p
                       className="muted"
                       style={{
-                        margin:
-                          "8px 0 0 28px",
+                        margin: 0,
                         fontSize: 13,
+                        lineHeight: 1.6,
                       }}
                     >
-                      Nattes collées à partir
-                      de 30 € + 10 € avec motif.
+                      Le tarif est à partir de
+                      30 € et varie selon le
+                      motif souhaité.
                     </p>
                   </div>
                 )}
@@ -969,30 +856,6 @@ export default function Booking() {
 
                       <p className="muted">
                         {option}
-
-                        {smallSize && (
-                          <>
-                            <br />
-                            Taille plus petite
-                            <strong>
-                              {" "}
-                              (+10 €)
-                            </strong>
-                          </>
-                        )}
-
-                        {motif &&
-                          service ===
-                            "Nattes collées" && (
-                            <>
-                              <br />
-                              Motif
-                              <strong>
-                                {" "}
-                                (+10 €)
-                              </strong>
-                            </>
-                          )}
                       </p>
                     </div>
 
@@ -1008,7 +871,10 @@ export default function Booking() {
                           margin: 0,
                         }}
                       >
-                        {price} €
+                        {service ===
+                        "Nattes collées"
+                          ? "À partir de 30 €"
+                          : `${price} €`}
                       </p>
 
                       <p
@@ -1271,24 +1137,6 @@ export default function Booking() {
                       </b>
                       <br />
                       {option}
-
-                      {smallSize && (
-                        <>
-                          <br />
-                          Taille plus petite
-                          {" "}
-                          (+10 €)
-                        </>
-                      )}
-
-                      {motif &&
-                        service ===
-                          "Nattes collées" && (
-                          <>
-                            <br />
-                            Motif (+10 €)
-                          </>
-                        )}
                     </p>
 
                     <p>
@@ -1317,7 +1165,10 @@ export default function Booking() {
                       </span>
 
                       <b>
-                        {price} €
+                        {service ===
+                        "Nattes collées"
+                          ? "À partir de 30 €"
+                          : `${price} €`}
                       </b>
                     </div>
 
