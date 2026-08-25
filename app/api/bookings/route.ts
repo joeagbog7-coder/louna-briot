@@ -80,6 +80,10 @@ const PRICES = {
   "Nattes collées": {
     "À partir de 30 € selon le motif": 30,
   },
+
+  "Miracle Knots Braid": {
+    Standard: 60,
+  },
 } as const;
 
 const S = z.object({
