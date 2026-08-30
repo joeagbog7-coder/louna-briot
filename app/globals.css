@@ -1,16 +1,22 @@
+/* =========================================================
+   LOUNA BRIOT — NAILS RENNES
+   Design : crème / beige / terracotta / élégant
+   ========================================================= */
+
 * {
   box-sizing: border-box;
 }
 
 html {
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  background: #fbfaf9;
-  color: #171411;
-  font-family: Arial, sans-serif;
+  background: #faf7f2;
+  color: #2b2420;
+  font-family: Arial, Helvetica, sans-serif;
   overflow-x: hidden;
 }
 
@@ -21,81 +27,121 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
 button {
   -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
 }
 
-.nav {
-  min-height: 74px;
-  background: #050505;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 5vw;
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
-.brand {
-  font-family: Georgia, serif;
-  font-size: 21px;
-  color: #f6a2bd;
-}
-
-.nav nav {
-  display: flex;
-  gap: 24px;
-  font-size: 12px;
-}
+/* =========================================================
+   BOUTONS GÉNÉRAUX
+   ========================================================= */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-height: 46px;
+  gap: 10px;
+  min-height: 48px;
   border: 0;
-  border-radius: 6px;
-  padding: 14px 20px;
+  border-radius: 10px;
+  padding: 13px 20px;
   font-weight: 800;
   cursor: pointer;
   transition:
-    transform 0.15s ease,
-    opacity 0.15s ease;
+    transform 0.18s ease,
+    opacity 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .btn:active {
   transform: scale(0.98);
 }
 
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.primary {
+  background: #b8613d;
+  color: #ffffff;
 }
 
-.primary {
-  background: #f72f7b;
-  color: #fff;
+.primary:hover {
+  background: #a95031;
+  box-shadow: 0 8px 25px rgba(184, 97, 61, 0.2);
 }
 
 .secondary {
-  background: #f4eef0;
+  background: #eee4da;
+  color: #2b2420;
 }
 
-.container {
-  width: min(1050px, calc(100% - 32px));
-  margin: auto;
+.secondary:hover {
+  background: #e6d9cc;
 }
+
+/* =========================================================
+   CONTAINER
+   ========================================================= */
+
+.container {
+  width: min(1080px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+.nav {
+  min-height: 74px;
+  background: #fffaf5;
+  color: #2b2420;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+  border-bottom: 1px solid #e8ddd2;
+}
+
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  color: #9f5436;
+}
+
+.nav nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 12px;
+}
+
+.nav nav a {
+  transition: color 0.2s ease;
+}
+
+.nav nav a:hover {
+  color: #b8613d;
+}
+
+/* =========================================================
+   HERO GÉNÉRAL
+   ========================================================= */
 
 .hero {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
-  background: #050505;
-  color: #fff;
-  min-height: 590px;
+  background: #f3e9df;
+  color: #2b2420;
+  min-height: 600px;
 }
 
 .hero-copy {
@@ -109,11 +155,11 @@ button {
   font-size: 10px;
   letter-spacing: 0.2em;
   font-weight: 800;
-  color: #ef6b9b;
+  color: #b8613d;
 }
 
 .hero h1 {
-  font-family: Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(55px, 7vw, 90px);
   font-weight: 500;
   line-height: 0.88;
@@ -121,27 +167,31 @@ button {
 }
 
 .hero h1 em {
-  color: #f3a0bd;
+  color: #b8613d;
 }
 
 .hero-photo {
-  background: url("/braid-by-joelle.jpg") center/cover;
+  background: url("/louna.jpg") center/cover;
 }
 
 .tag {
   font-size: 20px;
 }
 
+/* =========================================================
+   FEATURES
+   ========================================================= */
+
 .features {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: #fff0f5;
+  background: #f4ebe2;
 }
 
 .features div {
   text-align: center;
   padding: 20px;
-  border-right: 1px solid #eadde2;
+  border-right: 1px solid #e2d6ca;
 }
 
 .features b,
@@ -159,6 +209,10 @@ button {
   margin-top: 5px;
 }
 
+/* =========================================================
+   BOOKING
+   ========================================================= */
+
 .booking {
   padding: 85px 0;
 }
@@ -168,10 +222,11 @@ button {
 }
 
 .section-title h2 {
-  font-family: Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 52px;
   font-weight: 500;
   margin: 8px 0;
+  color: #2b2420;
 }
 
 .muted {
@@ -195,11 +250,15 @@ button {
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e7dfda;
+  background: #fffdfb;
+  border: 1px solid #e4d9cf;
   border-radius: 18px;
   padding: 25px;
 }
+
+/* =========================================================
+   CALENDRIER
+   ========================================================= */
 
 .month {
   display: flex;
@@ -214,6 +273,12 @@ button {
   width: 34px;
   height: 34px;
   cursor: pointer;
+  background: #eee4da;
+  color: #2b2420;
+}
+
+.circle:hover {
+  background: #dfd0c2;
 }
 
 .week,
@@ -236,12 +301,21 @@ button {
   background: #fff;
   border-radius: 9px;
   cursor: pointer;
+  color: #2b2420;
+}
+
+.days button:hover {
+  background: #f3e7dc;
 }
 
 .days .sel {
-  background: #f72f7b;
+  background: #b8613d;
   color: #fff;
 }
+
+/* =========================================================
+   CRÉNEAUX
+   ========================================================= */
 
 .time {
   width: 100%;
@@ -254,6 +328,16 @@ button {
   border-radius: 10px;
   background: #fff;
   cursor: pointer;
+  color: #2b2420;
+  transition:
+    background 0.18s ease,
+    border 0.18s ease,
+    transform 0.18s ease;
+}
+
+.time:hover {
+  background: #faf3ed;
+  transform: translateY(-1px);
 }
 
 .time.busy {
@@ -261,16 +345,24 @@ button {
 }
 
 .time.chosen {
-  border: 2px solid #f72f7b;
-  background: #fff3f7;
+  border: 2px solid #b8613d;
+  background: #f8eee7;
 }
+
+/* =========================================================
+   LABELS
+   ========================================================= */
 
 .label {
   font-size: 10px;
   letter-spacing: 0.15em;
-  color: #f15a8e;
+  color: #a85a3b;
   font-weight: 800;
 }
+
+/* =========================================================
+   INPUTS
+   ========================================================= */
 
 .input {
   width: 100%;
@@ -279,6 +371,7 @@ button {
   border: 1px solid #ded5cf;
   border-radius: 9px;
   background: #fff;
+  color: #2b2420;
 }
 
 textarea.input {
@@ -287,16 +380,20 @@ textarea.input {
 }
 
 .input:focus {
-  outline: 2px solid rgba(247, 47, 123, 0.18);
-  border-color: #f72f7b;
+  outline: 2px solid rgba(184, 97, 61, 0.15);
+  border-color: #b8613d;
 }
+
+/* =========================================================
+   INSTAGRAM
+   ========================================================= */
 
 .ig {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #fff2f7;
-  border: 1px solid #f4d9e4;
+  background: #f7eee7;
+  border: 1px solid #ead9cb;
   padding: 17px;
   border-radius: 14px;
   margin-top: 18px;
@@ -304,14 +401,23 @@ textarea.input {
 
 .ig a {
   margin-left: auto;
-  color: #e72d72;
+  color: #a95334;
   font-weight: 800;
   font-size: 12px;
 }
 
+.ig a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   COMMENT ÇA MARCHE
+   ========================================================= */
+
 .how {
-  background: #f0e7e0;
+  background: #2b2420;
   padding: 85px 0;
+  color: #ffffff;
 }
 
 .steps {
@@ -322,38 +428,46 @@ textarea.input {
 }
 
 .steps article {
-  border-top: 1px solid #bca99e;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
   padding-top: 15px;
 }
 
 .steps h3 {
-  font-family: Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 500;
 }
 
 .steps p {
   font-size: 13px;
   line-height: 1.6;
-  color: #746a63;
+  color: #d5cbc4;
 }
 
+/* =========================================================
+   CTA
+   ========================================================= */
+
 .cta {
-  background: #050505;
+  background: #b8613d;
   color: #fff;
   text-align: center;
   padding: 90px 20px;
 }
 
 .cta h2 {
-  font-family: Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 60px;
   font-weight: 500;
 }
 
 .light {
   background: #fff;
-  color: #171411;
+  color: #2b2420;
 }
+
+/* =========================================================
+   STATUTS ADMIN
+   ========================================================= */
 
 .status {
   display: inline-flex;
@@ -381,42 +495,539 @@ textarea.input {
   color: #b42318;
 }
 
-/* ============================================================
+/* =========================================================
+   =========================================================
+   PAGE ACCUEIL LOUNA BRIOT
+   =========================================================
+   ========================================================= */
+
+.home {
+  width: 100%;
+  background: #faf7f2;
+  color: #2b2420;
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   HERO LOUNA
+   ========================================================= */
+
+.home .hero {
+  position: relative;
+  min-height: 720px;
+  background: #2b2420;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/*
+   IMPORTANT :
+   Mets la photo de Louna dans :
+   public/louna.jpg
+*/
+
+.home .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/louna.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.72;
+  z-index: 0;
+}
+
+.home .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(34, 25, 20, 0.84) 0%,
+      rgba(34, 25, 20, 0.58) 45%,
+      rgba(34, 25, 20, 0.18) 100%
+    );
+  z-index: 1;
+}
+
+/* =========================================================
+   HEADER HERO
+   ========================================================= */
+
+.home .hero-header {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  min-height: 92px;
+  padding: 0 6vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.home .hero-header .logo {
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.home .hero-header .logo span {
+  color: #d98c68;
+}
+
+.home .hero-header nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.home .hero-header nav a {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.home .hero-header nav a:hover {
+  color: #e2a181;
+}
+
+/* =========================================================
+   CONTENU HERO
+   ========================================================= */
+
+.home .hero-content {
+  position: relative;
+  z-index: 4;
+  width: min(1180px, calc(100% - 40px));
+  min-height: 628px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.home .hero-content .eyebrow {
+  margin: 0 0 18px;
+  color: #e3a17e;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.home .hero-content h1 {
+  margin: 0;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(65px, 9vw, 135px);
+  line-height: 0.88;
+  font-weight: 400;
+  letter-spacing: -5px;
+}
+
+.home .hero-content h1 span {
+  color: #e2a181;
+}
+
+.home .hero-description {
+  margin: 32px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.home .hero-description em {
+  color: #ffffff;
+}
+
+.home .hero-meta {
+  margin-top: 25px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+}
+
+/* =========================================================
+   BOUTON RENDEZ-VOUS
+   ========================================================= */
+
+.home .hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 30px;
+  min-height: 54px;
+  padding: 14px 25px;
+  border: 1px solid #d47f5b;
+  border-radius: 10px;
+  background: #c36b47;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home .hero-button:hover {
+  background: #ae5937;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================================================
+   BOUTON INSTAGRAM / RÉALISATIONS
+   ========================================================= */
+
+.home .instagram-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #2b2420;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(5px);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.home .instagram-button:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   AVANTAGES
+   ========================================================= */
+
+.home .benefits {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 80px 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.home .benefit {
+  padding: 30px;
+  border: 1px solid #e4d9cf;
+  border-radius: 16px;
+  background: #fffdfb;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home .benefit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 35px rgba(80, 50, 35, 0.07);
+}
+
+.home .benefit-icon {
+  margin-bottom: 22px;
+  color: #b8613d;
+  font-size: 25px;
+}
+
+.home .benefit h3 {
+  margin: 0;
+  color: #2b2420;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.home .benefit p {
+  margin: 14px 0 0;
+  color: #77706a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   INSTAGRAM RÉALISATIONS
+   ========================================================= */
+
+.home .instagram-section {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto 80px;
+  padding: 35px;
+  border-radius: 18px;
+  background: #f0e4d9;
+  border: 1px solid #e1d2c5;
+  text-align: center;
+}
+
+.home .instagram-section .section-label {
+  margin-bottom: 15px;
+}
+
+.home .instagram-section h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  font-weight: 400;
+}
+
+.home .instagram-section p {
+  margin: 15px auto 25px;
+  max-width: 560px;
+  color: #71675f;
+  line-height: 1.6;
+}
+
+.home .instagram-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: #2b2420;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.home .instagram-link:hover {
+  background: #453830;
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   SECTION AUTRE
+   ========================================================= */
+
+.home .other-style {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto 80px;
+  padding: 25px 30px;
+  border: 1px solid #e3d7cc;
+  border-radius: 13px;
+  background: #f8f0e9;
+  text-align: center;
+}
+
+.home .other-style p {
+  margin: 0 0 7px;
+  color: #625951;
+  font-size: 14px;
+}
+
+.home .other-style strong {
+  color: #2b2420;
+  font-size: 15px;
+}
+
+/* =========================================================
+   COMMENT ÇA MARCHE
+   ========================================================= */
+
+.home .how {
+  padding: 90px 6vw;
+  background: #2b2420;
+  color: #ffffff;
+}
+
+.home .section-label {
+  margin-bottom: 45px;
+  color: #d9916c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.home .steps {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.home .step {
+  padding: 30px 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.home .step > span {
+  display: block;
+  margin-bottom: 30px;
+  color: #d9916c;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.home .step h2 {
+  margin: 0;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.home .step p {
+  margin: 18px 0 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   CTA FINAL
+   ========================================================= */
+
+.home .final-cta {
+  padding: 120px 20px;
+  background: #faf7f2;
+  text-align: center;
+}
+
+.home .final-cta .section-label {
+  margin-bottom: 20px;
+  color: #b8613d;
+}
+
+.home .final-cta h2 {
+  margin: 0;
+  color: #2b2420;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(55px, 8vw, 100px);
+  line-height: 0.95;
+  font-weight: 400;
+  letter-spacing: -4px;
+}
+
+.home .final-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 40px;
+  min-height: 56px;
+  padding: 15px 27px;
+  border-radius: 10px;
+  background: #b8613d;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 25px rgba(184, 97, 61, 0.18);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.home .final-button:hover {
+  background: #a95031;
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.home footer {
+  padding: 35px 6vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #2b2420;
+  color: #ffffff;
+}
+
+.home footer > div {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+}
+
+.home footer > div span {
+  color: #d9916c;
+}
+
+.home footer p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+}
+
+/* =========================================================
    SIGNATURE AKJ
-   ============================================================ */
+   ========================================================= */
 
 .akj-signature {
   position: fixed;
-  right: 18px;
-  bottom: 12px;
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: #999;
-  opacity: 0.55;
+  right: 22px;
+  bottom: 18px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #2b2420;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
   z-index: 9999;
-  pointer-events: none;
   user-select: none;
+  pointer-events: none;
 }
 
-/* ============================================================
-   TABLETTE
-   ============================================================ */
+/* =========================================================
+   RESPONSIVE TABLETTE
+   ========================================================= */
 
-@media (max-width: 800px) {
-  .nav {
-    padding: 0 20px;
+@media (max-width: 900px) {
+
+  .home .hero {
+    min-height: 650px;
   }
 
-  .nav nav {
-    gap: 14px;
+  .home .hero-content {
+    min-height: 558px;
+  }
+
+  .home .hero-content h1 {
+    font-size: clamp(65px, 13vw, 105px);
+  }
+
+  .home .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero {
     grid-template-columns: 1fr;
-  }
-
-  .hero-copy {
-    padding: 70px 28px;
   }
 
   .hero-photo {
@@ -424,98 +1035,162 @@ textarea.input {
   }
 
   .features {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .booking-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =========================================================
+   RESPONSIVE MOBILE
+   ========================================================= */
+
+@media (max-width: 650px) {
+
+  .nav {
+    min-height: 68px;
+    padding: 0 18px;
+  }
+
+  .nav nav {
+    gap: 12px;
+    font-size: 10px;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .home .hero {
+    min-height: 700px;
+  }
+
+  .home .hero-header {
+    min-height: 72px;
+    padding: 0 20px;
+  }
+
+  .home .hero-header .logo {
+    font-size: 21px;
+  }
+
+  .home .hero-header nav {
+    gap: 13px;
+  }
+
+  .home .hero-header nav a {
+    font-size: 12px;
+  }
+
+  .home .hero-content {
+    width: calc(100% - 40px);
+    min-height: 628px;
+  }
+
+  .home .hero-content .eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+
+  .home .hero-content h1 {
+    font-size: clamp(58px, 18vw, 88px);
+    letter-spacing: -3px;
+  }
+
+  .home .hero-description {
+    font-size: 15px;
+  }
+
+  .home .hero-meta {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .home .benefits {
+    width: calc(100% - 24px);
+    padding: 55px 0;
+    grid-template-columns: 1fr;
+  }
+
+  .home .benefit {
+    padding: 24px;
+  }
+
+  .home .instagram-section {
+    width: calc(100% - 24px);
+    margin-bottom: 55px;
+    padding: 28px 20px;
+  }
+
+  .home .instagram-section h2 {
+    font-size: 34px;
+  }
+
+  .home .other-style {
+    width: calc(100% - 24px);
+    margin-bottom: 55px;
+    padding: 22px 18px;
+  }
+
+  .home .how {
+    padding: 65px 20px;
+  }
+
+  .home .steps {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .home .step {
+    padding: 25px 0;
+  }
+
+  .home .final-cta {
+    padding: 80px 20px;
+  }
+
+  .home .final-cta h2 {
+    font-size: 58px;
+    letter-spacing: -2px;
+  }
+
+  .home footer {
+    padding: 28px 20px;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .container {
+    width: min(100% - 24px, 1080px);
   }
 
   .booking {
     padding: 60px 0;
   }
 
-  .booking-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .steps {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .grid2 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ============================================================
-   MOBILE
-   ============================================================ */
-
-@media (max-width: 500px) {
-  .container {
-    width: min(100% - 24px, 1050px);
-  }
-
-  .nav {
-    min-height: 64px;
-    padding: 0 16px;
-  }
-
-  .brand {
-    font-size: 18px;
-  }
-
-  .nav nav {
-    gap: 10px;
-    font-size: 10px;
-  }
-
-  .hero-copy {
-    padding: 55px 20px;
-  }
-
-  .hero h1 {
-    font-size: clamp(48px, 16vw, 70px);
-    line-height: 0.9;
-  }
-
-  .hero-photo {
-    height: 330px;
-  }
-
-  .tag {
-    font-size: 17px;
-  }
-
-  .features {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .features div {
-    padding: 16px 10px;
-  }
-
-  .features b {
-    font-size: 11px;
-  }
-
-  .features small {
-    font-size: 9px;
-  }
-
-  .booking {
-    padding: 42px 0;
-  }
-
   .section-title h2 {
-    font-size: 38px;
-  }
-
-  .card {
-    padding: 18px;
-    border-radius: 15px;
+    font-size: 40px;
   }
 
   .booking-grid {
     gap: 12px;
     margin-top: 22px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 15px;
   }
 
   .week,
@@ -590,651 +1265,11 @@ textarea.input {
   }
 
   .akj-signature {
-    right: 12px;
-    bottom: 8px;
-    font-size: 8px;
-  }
-}
-
-/* ============================================================
-   TRÈS PETITS ÉCRANS
-   ============================================================ */
-
-@media (max-width: 360px) {
-  .container {
-    width: calc(100% - 20px);
-  }
-
-  .nav {
-    padding: 0 12px;
-  }
-
-  .brand {
-    font-size: 16px;
-  }
-
-  .nav nav {
-    gap: 7px;
-    font-size: 9px;
-  }
-
-  .hero-copy {
-    padding: 45px 16px;
-  }
-
-  .hero h1 {
-    font-size: 45px;
-  }
-
-  .section-title h2 {
-    font-size: 34px;
-  }
-
-  .card {
-    padding: 15px;
-  }
-
-  .days button {
+    right: 14px;
+    bottom: 14px;
+    width: 38px;
     height: 38px;
-    font-size: 12px;
-  }
-}
-/* =========================================================
-   BRAID BY JOELLE — ACCUEIL
-   Design noir / rose
-   ========================================================= */
-
-/* PAGE ACCUEIL */
-
-.home {
-  width: 100%;
-  background: #ffffff;
-  color: #111111;
-  overflow-x: hidden;
-}
-
-/* =========================================================
-   HERO
-   ========================================================= */
-
-.home .hero {
-  position: relative;
-  min-height: 680px;
-  background: #050505;
-  color: #ffffff;
-  overflow: hidden;
-}
-
-/* Fond visuel si hero.jpg existe */
-
-.home .hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("/hero.jpg");
-  background-size: cover;
-  background-position: center;
-  opacity: 0.38;
-  z-index: 0;
-}
-
-/* Voile sombre */
-
-.home .hero-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.88) 0%,
-      rgba(0, 0, 0, 0.60) 45%,
-      rgba(0, 0, 0, 0.30) 100%
-    );
-  z-index: 1;
-}
-
-/* =========================================================
-   HEADER HERO
-   ========================================================= */
-
-.home .hero-header {
-  position: relative;
-  z-index: 5;
-
-  width: 100%;
-  min-height: 92px;
-
-  padding: 0 6vw;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.home .hero-header .logo {
-  color: #ffffff;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 25px;
-  font-weight: 500;
-
-  letter-spacing: -0.5px;
-}
-
-.home .hero-header .logo span {
-  color: #f22676;
-}
-
-.home .hero-header nav {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-.home .hero-header nav a {
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  transition: color 0.2s ease;
-}
-
-.home .hero-header nav a:hover {
-  color: #f22676;
-}
-
-/* =========================================================
-   CONTENU HERO
-   ========================================================= */
-
-.home .hero-content {
-  position: relative;
-  z-index: 4;
-
-  width: min(1180px, calc(100% - 40px));
-  min-height: 588px;
-
-  margin: 0 auto;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.home .hero-content .eyebrow {
-  margin: 0 0 18px;
-
-  color: #f22676;
-
-  font-size: 13px;
-  font-weight: 800;
-
-  letter-spacing: 4px;
-  text-transform: uppercase;
-}
-
-.home .hero-content h1 {
-  margin: 0;
-
-  color: #ffffff;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(70px, 10vw, 145px);
-
-  line-height: 0.88;
-  font-weight: 400;
-
-  letter-spacing: -6px;
-}
-
-.home .hero-content h1 span {
-  color: #ffffff;
-}
-
-.home .hero-description {
-  margin: 32px 0 0;
-
-  color: rgba(255, 255, 255, 0.88);
-
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-.home .hero-description em {
-  color: #ffffff;
-}
-
-.home .hero-meta {
-  margin-top: 25px;
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-
-  color: rgba(255, 255, 255, 0.85);
-
-  font-size: 14px;
-}
-
-.home .hero-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-top: 30px;
-
-  min-height: 54px;
-  padding: 14px 24px;
-
-  border: 1px solid #f22676;
-  border-radius: 10px;
-
-  background: #f22676;
-  color: #ffffff;
-
-  font-size: 15px;
-  font-weight: 800;
-
-  box-shadow: 0 10px 30px rgba(242, 38, 118, 0.20);
-
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.home .hero-button:hover {
-  background: #e91d6b;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 35px rgba(242, 38, 118, 0.28);
-}
-
-/* =========================================================
-   AVANTAGES
-   ========================================================= */
-
-.home .benefits {
-  width: min(1180px, calc(100% - 40px));
-
-  margin: 0 auto;
-  padding: 80px 0;
-
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
-  gap: 18px;
-}
-
-.home .benefit {
-  padding: 30px;
-
-  border: 1px solid #e7e1e3;
-  border-radius: 16px;
-
-  background: #ffffff;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.home .benefit:hover {
-  transform: translateY(-3px);
-
-  box-shadow:
-    0 12px 35px rgba(0, 0, 0, 0.06);
-}
-
-.home .benefit-icon {
-  margin-bottom: 22px;
-
-  color: #f22676;
-
-  font-size: 25px;
-}
-
-.home .benefit h3 {
-  margin: 0;
-
-  color: #111111;
-
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-
-  line-height: 1.2;
-}
-
-.home .benefit p {
-  margin: 14px 0 0;
-
-  color: #777777;
-
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* =========================================================
-   AUTRES COIFFURES
-   ========================================================= */
-
-.home .other-style {
-  width: min(1180px, calc(100% - 40px));
-
-  margin: 0 auto 80px;
-  padding: 25px 30px;
-
-  border: 1px solid #eadfe4;
-  border-radius: 13px;
-
-  background: #fff7fa;
-
-  text-align: center;
-}
-
-.home .other-style p {
-  margin: 0 0 7px;
-
-  color: #555555;
-
-  font-size: 14px;
-}
-
-.home .other-style strong {
-  color: #111111;
-  font-size: 15px;
-}
-
-/* =========================================================
-   COMMENT ÇA MARCHE
-   ========================================================= */
-
-.home .how {
-  padding: 90px 6vw;
-
-  background: #050505;
-  color: #ffffff;
-}
-
-.home .section-label {
-  margin-bottom: 45px;
-
-  color: #f22676;
-
-  font-size: 12px;
-  font-weight: 800;
-
-  letter-spacing: 4px;
-  text-transform: uppercase;
-}
-
-.home .steps {
-  width: min(1180px, 100%);
-  margin: 0 auto;
-
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-
-  gap: 20px;
-}
-
-.home .step {
-  padding: 30px 25px;
-
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.home .step > span {
-  display: block;
-
-  margin-bottom: 30px;
-
-  color: #f22676;
-
-  font-size: 13px;
-  font-weight: 800;
-
-  letter-spacing: 2px;
-}
-
-.home .step h2 {
-  margin: 0;
-
-  color: #ffffff;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 28px;
-  font-weight: 400;
-
-  line-height: 1.1;
-}
-
-.home .step p {
-  margin: 18px 0 0;
-
-  color: rgba(255, 255, 255, 0.65);
-
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* =========================================================
-   CTA FINAL
-   ========================================================= */
-
-.home .final-cta {
-  padding: 120px 20px;
-
-  background: #ffffff;
-
-  text-align: center;
-}
-
-.home .final-cta .section-label {
-  margin-bottom: 20px;
-}
-
-.home .final-cta h2 {
-  margin: 0;
-
-  color: #111111;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(55px, 8vw, 100px);
-
-  line-height: 0.95;
-  font-weight: 400;
-
-  letter-spacing: -4px;
-}
-
-.home .final-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  margin-top: 40px;
-
-  min-height: 56px;
-  padding: 15px 27px;
-
-  border-radius: 10px;
-
-  background: #f22676;
-  color: #ffffff;
-
-  font-size: 15px;
-  font-weight: 800;
-
-  box-shadow: 0 10px 25px rgba(242, 38, 118, 0.18);
-
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-.home .final-button:hover {
-  background: #e91d6b;
-  transform: translateY(-2px);
-}
-
-/* =========================================================
-   FOOTER
-   ========================================================= */
-
-.home footer {
-  padding: 35px 6vw;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  background: #050505;
-  color: #ffffff;
-}
-
-.home footer > div {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 20px;
-}
-
-.home footer > div span {
-  color: #f22676;
-}
-
-.home footer p {
-  margin: 0;
-
-  color: rgba(255, 255, 255, 0.55);
-
-  font-size: 13px;
-}
-
-/* =========================================================
-   RESPONSIVE TABLETTE
-   ========================================================= */
-
-@media (max-width: 900px) {
-  .home .hero {
-    min-height: 620px;
-  }
-
-  .home .hero-content {
-    min-height: 528px;
-  }
-
-  .home .hero-content h1 {
-    font-size: clamp(65px, 13vw, 105px);
-  }
-
-  .home .benefits {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* =========================================================
-   RESPONSIVE MOBILE
-   ========================================================= */
-
-@media (max-width: 650px) {
-  .home .hero {
-    min-height: 650px;
-  }
-
-  .home .hero-header {
-    min-height: 72px;
-    padding: 0 20px;
-  }
-
-  .home .hero-header .logo {
-    font-size: 21px;
-  }
-
-  .home .hero-header nav {
-    gap: 13px;
-  }
-
-  .home .hero-header nav a {
-    font-size: 12px;
-  }
-
-  .home .hero-content {
-    width: calc(100% - 40px);
-    min-height: 578px;
-  }
-
-  .home .hero-content .eyebrow {
-    font-size: 10px;
-    letter-spacing: 3px;
-  }
-
-  .home .hero-content h1 {
-    font-size: clamp(58px, 18vw, 88px);
-    letter-spacing: -3px;
-  }
-
-  .home .hero-description {
-    font-size: 15px;
-  }
-
-  .home .hero-meta {
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .home .benefits {
-    width: calc(100% - 24px);
-
-    padding: 55px 0;
-
-    grid-template-columns: 1fr;
-  }
-
-  .home .benefit {
-    padding: 24px;
-  }
-
-  .home .other-style {
-    width: calc(100% - 24px);
-    margin-bottom: 55px;
-    padding: 22px 18px;
-  }
-
-  .home .how {
-    padding: 65px 20px;
-  }
-
-  .home .steps {
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-
-  .home .step {
-    padding: 25px 0;
-  }
-
-  .home .final-cta {
-    padding: 80px 20px;
-  }
-
-  .home .final-cta h2 {
-    font-size: 58px;
-    letter-spacing: -2px;
-  }
-
-  .home footer {
-    padding: 28px 20px;
-
-    flex-direction: column;
-    gap: 12px;
-
-    text-align: center;
+    font-size: 11px;
   }
 }
 
@@ -1243,6 +1278,7 @@ textarea.input {
    ========================================================= */
 
 @media (max-width: 420px) {
+
   .home .hero-header {
     padding: 0 15px;
   }
@@ -1266,59 +1302,95 @@ textarea.input {
   .home .final-cta h2 {
     font-size: 50px;
   }
-}
-/* =========================================================
-   SIGNATURE AKJ — BRAID BY JOELLE
-   ========================================================= */
 
-.akj-signature {
-  position: fixed;
+  .home .instagram-section h2 {
+    font-size: 30px;
+  }
 
-  right: 22px;
-  bottom: 18px;
+  .hero-copy {
+    padding: 55px 20px;
+  }
 
-  width: 42px;
-  height: 42px;
+  .hero h1 {
+    font-size: 48px;
+  }
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  .section-title h2 {
+    font-size: 35px;
+  }
 
-  border-radius: 50%;
+  .card {
+    padding: 15px;
+  }
 
-  background: #111111;
-  color: #ffffff;
-
-  font-family: Georgia, "Times New Roman", serif;
-
-  font-size: 12px;
-  font-weight: 700;
-
-  letter-spacing: 1px;
-
-  box-shadow:
-    0 5px 18px rgba(0, 0, 0, 0.18);
-
-  z-index: 9999;
-
-  user-select: none;
-}
-
-
-/* =========================================================
-   AKJ — MOBILE
-   ========================================================= */
-
-@media (max-width: 650px) {
-
-  .akj-signature {
-    right: 14px;
-    bottom: 14px;
-
-    width: 38px;
+  .days button {
     height: 38px;
+    font-size: 12px;
+  }
 
+  .features {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .features div {
+    padding: 16px 10px;
+  }
+
+  .features b {
     font-size: 11px;
   }
 
+  .features small {
+    font-size: 9px;
+  }
+}
+
+/* =========================================================
+   TRÈS PETITS ÉCRANS
+   ========================================================= */
+
+@media (max-width: 360px) {
+
+  .container {
+    width: calc(100% - 20px);
+  }
+
+  .nav {
+    padding: 0 12px;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .nav nav {
+    gap: 7px;
+    font-size: 9px;
+  }
+
+  .home .hero-content h1 {
+    font-size: 50px;
+  }
+
+  .home .hero-content {
+    width: calc(100% - 24px);
+  }
+
+  .home .hero-button,
+  .home .instagram-button {
+    width: 100%;
+  }
+
+  .section-title h2 {
+    font-size: 32px;
+  }
+
+  .card {
+    padding: 13px;
+  }
+
+  .days button {
+    height: 36px;
+    font-size: 11px;
+  }
 }

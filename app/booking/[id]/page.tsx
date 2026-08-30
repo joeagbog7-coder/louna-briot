@@ -248,7 +248,7 @@ export default function BookingDetails() {
         type === "report_payment"
       ) {
         setMessage(
-          "Ton virement a été signalé. Joelle va maintenant vérifier le paiement."
+          "Ton virement a été signalé. Louna va maintenant vérifier le paiement."
         );
       }
 
@@ -504,7 +504,7 @@ export default function BookingDetails() {
 
                 <p className="muted">
                   Merci et à bientôt chez
-                  Braid by Joelle.
+                  Louna.
                 </p>
               </div>
 
@@ -512,7 +512,9 @@ export default function BookingDetails() {
                 {addressVisible ? (
                   <>
                     <p>
-                      ✨ <b>Merci pour votre réservation chez Braid_by_Joelle !</b>
+                      ✨ <b>
+                        Merci pour votre réservation chez Louna !
+                      </b>
                     </p>
 
                     <p>
@@ -526,18 +528,23 @@ export default function BookingDetails() {
                     </p>
 
                     <p>
-                      ⏰ Merci d’arriver <b>5 minutes en avance</b>.
-                      À votre arrivée, sonnez à <b>Merienne</b> sur l’interphone.
+                      ⏰ Merci d’arriver{" "}
+                      <b>5 minutes en avance</b>.
+                      À votre arrivée, sonnez à{" "}
+                      <b>Merienne</b> sur l’interphone.
                     </p>
 
                     <p>
-                      ➡️ Je suis au <b>1er étage, porte de gauche</b>.
+                      ➡️ Je suis au{" "}
+                      <b>1er étage, porte de gauche</b>.
                       Une fois devant la porte, sonnez à nouveau,
                       et je viendrai vous ouvrir.
                     </p>
 
                     <p>
-                      💇🏾 <b>Cheveux propres, secs, démêlés et mèches déjà étirées.</b>
+                      💇🏾 <b>
+                        Cheveux propres, secs, démêlés et mèches déjà étirées.
+                      </b>
                     </p>
 
                     <p>
@@ -561,12 +568,15 @@ export default function BookingDetails() {
                 ) : (
                   <>
                     <p>
-                      <b>📍 Adresse et consignes du rendez-vous</b>
+                      <b>
+                        📍 Adresse et consignes du rendez-vous
+                      </b>
                     </p>
 
                     <p className="muted">
                       🔒 L’adresse et les consignes d’arrivée seront
-                      disponibles ici <b>la veille de votre rendez-vous</b>.
+                      disponibles ici{" "}
+                      <b>la veille de votre rendez-vous</b>.
                     </p>
 
                     <p className="muted">
@@ -608,7 +618,7 @@ export default function BookingDetails() {
                   <p className="muted">
                     🔒 L’annulation en ligne n’est
                     plus disponible à moins de 48 h
-                    du rendez-vous. Contactez Joelle
+                    du rendez-vous. Contactez Louna
                     pour toute demande.
                   </p>
                 )}
@@ -705,7 +715,7 @@ export default function BookingDetails() {
                 </p>
 
                 <p className="muted">
-                  Joelle va vérifier
+                  Louna va vérifier
                   la réception du
                   virement sur son compte
                   bancaire.
@@ -876,9 +886,9 @@ export default function BookingDetails() {
                 </p>
 
                 <p>
-                  Bénéficiaire :{" "}
+                  Bénéficiaire:{" "}
                   <b>
-                    Koudossou Diatougbe
+                    LOUNA
                   </b>
                 </p>
 
@@ -887,7 +897,7 @@ export default function BookingDetails() {
                   <br />
 
                   <b>
-                    FR7640618804890004095825891
+                    FR76XXXXXXXXXXXXXXXx
                   </b>
                 </p>
 
@@ -896,7 +906,7 @@ export default function BookingDetails() {
                   <br />
 
                   <b>
-                    Braid by Joelle -{" "}
+                    Nail art -{" "}
                     {booking.customerName}
                   </b>
                 </p>

@@ -3,18 +3,16 @@ import { ensureSchema } from "./schema";
 import { parisLocalToDate } from "./datetime";
 
 /**
- * Génère les créneaux disponibles.
+ * Génère les créneaux disponibles pour Louna Briot.
  *
- * Lundi       : aucun
- * Mardi       : aucun
+ * Lundi       : 10:00 / 13:00 / 16:00 / 19:00
+ * Mardi       : 10:00 / 13:00 / 16:00 / 19:00
+ * Mercredi    : 10:00 / 13:00 / 16:00 / 19:00
+ * Jeudi       : 10:00 / 13:00 / 16:00 / 19:00
+ * Vendredi    : 10:00 / 13:00 / 16:00 / 19:00
+ * Samedi      : 10:00 / 13:00 / 16:00 / 19:00
  *
- * Mercredi    : 09:30 / 13:30 / 17:30
- * Jeudi       : 09:30 / 13:30 / 17:30
- * Vendredi    : 09:30 / 13:30 / 17:30
- *
- * Samedi      : 09:30 / 13:30
- *
- * Dimanche    : 09:30
+ * Dimanche    : fermé
  */
 export function makeSlots(date: Date) {
   // ============================================================
@@ -83,45 +81,23 @@ export function makeSlots(date: Date) {
     weekdayMap[weekdayString];
 
   // ============================================================
-  // LUNDI / MARDI
+  // DIMANCHE FERMÉ
   // ============================================================
 
-  if (
-    day === 1 ||
-    day === 2
-  ) {
+  if (day === 0) {
     return [];
   }
 
   // ============================================================
-  // CRÉNEAUX
+  // CRÉNEAUX LOUNA
   // ============================================================
 
-  let times: [number, number][];
-
-  // Samedi
-  if (day === 6) {
-    times = [
-      [9, 30],
-      [13, 30],
-    ];
-  }
-
-  // Dimanche
-  else if (day === 0) {
-    times = [
-      [9, 30],
-    ];
-  }
-
-  // Mercredi / Jeudi / Vendredi
-  else {
-    times = [
-      [9, 30],
-      [13, 30],
-      [17, 30],
-    ];
-  }
+  const times: [number, number][] = [
+    [10, 0],
+    [13, 0],
+    [16, 0],
+    [19, 0],
+  ];
 
   // ============================================================
   // CRÉATION DES DATES

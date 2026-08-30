@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Braid by joelle",
-  description: "Coiffure et réservation en ligne",
+  title: "Louna Briot — Nail Artist",
+  description:
+    "Nail artist à Rennes — Gel X, gainage et semi-permanent.",
 };
 
-export default function Layout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

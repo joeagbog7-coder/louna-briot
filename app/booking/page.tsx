@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Slot = {
@@ -14,147 +14,65 @@ type Day = {
   label: string;
 };
 
-type ServiceOption = {
+type Service = {
   name: string;
   price: number;
 };
 
-type Service = {
+type NailOption = {
   name: string;
-  options: ServiceOption[];
+  price: number;
+  label: string;
 };
 
 const SERVICES: Service[] = [
   {
-    name: "Boho French Curl",
-    options: [
-      { name: "Court", price: 55 },
-      { name: "Mi-dos", price: 65 },
-      { name: "Bas du dos", price: 75 },
-      { name: "Fesses", price: 85 },
-    ],
+    name: "Gel X / Pose américaine",
+    price: 40,
   },
-
   {
-    name: "Jada Braid",
-    options: [
-      { name: "Crochet", price: 50 },
-      { name: "Tissage", price: 55 },
-    ],
+    name: "Gainage",
+    price: 45,
   },
-
   {
-    name: "Fulani Braid",
-    options: [
-      { name: "Épaules", price: 50 },
-      { name: "Mi-dos", price: 60 },
-      { name: "Bas du dos", price: 70 },
-      { name: "Fesses", price: 80 },
-    ],
+    name: "Semi-permanent",
+    price: 35,
   },
-
   {
-    name: "Island Twist",
-    options: [
-      { name: "Épaules", price: 50 },
-      { name: "Mi-dos", price: 60 },
-      { name: "Bas du dos", price: 70 },
-      { name: "Fesses", price: 80 },
-    ],
+    name: "Dépose seule",
+    price: 20,
   },
-
   {
-    name: "Faux Locs Crochet",
-    options: [
-      { name: "Standard", price: 55 },
-    ],
+    name: "Dépose + prestation",
+    price: 15,
   },
+];
 
+const NAIL_OPTIONS: NailOption[] = [
   {
-    name: "Invisible Locs",
-    options: [
-      { name: "Mi-dos", price: 60 },
-      { name: "Bas du dos", price: 65 },
-    ],
+    name: "Aucune",
+    price: 0,
+    label: "Aucune option",
   },
-
   {
-    name: "Knotless Bouclés",
-    options: [
-      { name: "Épaules", price: 50 },
-      { name: "Mi-dos", price: 60 },
-      { name: "Bas du dos", price: 70 },
-      { name: "Fesses", price: 85 },
-    ],
+    name: "French",
+    price: 10,
+    label: "French · +10 €",
   },
-
   {
-    name: "Boho Braid",
-    options: [
-      { name: "Court", price: 50 },
-      { name: "Mi-dos", price: 60 },
-      { name: "Bas du dos", price: 70 },
-      { name: "Fesses", price: 85 },
-    ],
+    name: "Babyboomer",
+    price: 10,
+    label: "Babyboomer · +10 €",
   },
-
-  // ============================================================
-  // NOUVELLES COIFFURES
-  // ============================================================
-
   {
-    name: "Knotless Braid",
-    options: [
-      { name: "Mi-dos", price: 60 },
-      { name: "Bas du dos", price: 70 },
-    ],
+    name: "Effet chrome",
+    price: 5,
+    label: "Effet chrome · +5 €",
   },
-
   {
-    name: "Marley Twist",
-    options: [
-      { name: "Mi-dos", price: 55 },
-      { name: "Bas du dos", price: 65 },
-      { name: "Fesses", price: 75 },
-    ],
-  },
-
-  {
-    name: "Vanille Afro Kinky",
-    options: [
-      { name: "Court", price: 50 },
-      { name: "Mi-dos", price: 60 },
-    ],
-  },
-
-  {
-    name: "Nattes collées",
-    options: [
-      {
-        name: "À partir de 30 € selon le motif",
-        price: 30,
-      },
-    ],
-  },
-
-  {
-    name: "Miracle Knots Braid",
-    options: [
-      {
-        name: "Standard",
-        price: 60,
-      },
-    ],
-  },
-
-  {
-    name: "Crochet",
-    options: [
-      {
-        name: "Standard",
-        price: 40,
-      },
-    ],
+    name: "Stickers",
+    price: 5,
+    label: "Stickers · à partir de 5 €",
   },
 ];
 
@@ -165,42 +83,57 @@ export default function Booking() {
 
   const [days, setDays] = useState<Day[]>([]);
   const [date, setDate] = useState("");
+
   const [slots, setSlots] = useState<Slot[]>([]);
   const [time, setTime] = useState("");
 
   const [service, setService] = useState("");
-  const [option, setOption] = useState("");
+  const [option, setOption] = useState("Aucune");
 
-  const [basePrice, setBasePrice] =
-    useState<number | null>(null);
-
-  const [price, setPrice] =
-    useState<number | null>(null);
+  const [price, setPrice] = useState<number | null>(null);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [instagram, setInstagram] =
-    useState("");
+  const [instagram, setInstagram] = useState("");
 
   const [err, setErr] = useState("");
-  const [loadingSlots, setLoadingSlots] =
-    useState(false);
-
-  const [processing, setProcessing] =
-    useState(false);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
   const selectedService =
     SERVICES.find(
       (item) => item.name === service
     );
 
-  useEffect(() => {
-    setPrice(basePrice);
-  }, [basePrice]);
+  const selectedOption =
+    NAIL_OPTIONS.find(
+      (item) => item.name === option
+    );
 
-  // ============================================================
-  // DATES
-  // ============================================================
+  /* ============================================================
+     CALCUL DU PRIX
+     ============================================================ */
+
+  useEffect(() => {
+    if (!selectedService) {
+      setPrice(null);
+      return;
+    }
+
+    const optionPrice =
+      selectedOption?.price ?? 0;
+
+    setPrice(
+      selectedService.price + optionPrice
+    );
+  }, [
+    selectedService,
+    selectedOption,
+  ]);
+
+  /* ============================================================
+     DATES
+     ============================================================ */
 
   useEffect(() => {
     const result: Day[] = [];
@@ -208,45 +141,55 @@ export default function Booking() {
     const firstDate =
       new Date(2026, 8, 7);
 
-    firstDate.setHours(0, 0, 0, 0);
+    firstDate.setHours(
+      0,
+      0,
+      0,
+      0
+    );
 
-    for (let i = 0; i < 14; i++) {
-      const d =
-        new Date(firstDate);
+    let currentDate =
+      new Date(firstDate);
 
-      d.setDate(
-        firstDate.getDate() + i
-      );
-
-      const year =
-        d.getFullYear();
-
-      const month =
-        String(
-          d.getMonth() + 1
-        ).padStart(2, "0");
-
+    while (result.length < 14) {
       const day =
-        String(
-          d.getDate()
-        ).padStart(2, "0");
+        currentDate.getDay();
 
-      const key =
-        `${year}-${month}-${day}`;
+      // Dimanche fermé
+      if (day !== 0) {
+        const year =
+          currentDate.getFullYear();
 
-      result.push({
-        key,
+        const month =
+          String(
+            currentDate.getMonth() + 1
+          ).padStart(2, "0");
 
-        label:
-          d.toLocaleDateString(
-            "fr-FR",
-            {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-            }
-          ),
-      });
+        const dayNumber =
+          String(
+            currentDate.getDate()
+          ).padStart(2, "0");
+
+        const key =
+          `${year}-${month}-${dayNumber}`;
+
+        result.push({
+          key,
+          label:
+            currentDate.toLocaleDateString(
+              "fr-FR",
+              {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+              }
+            ),
+        });
+      }
+
+      currentDate.setDate(
+        currentDate.getDate() + 1
+      );
     }
 
     setDays(result);
@@ -256,54 +199,32 @@ export default function Booking() {
     }
   }, []);
 
-  // ============================================================
-  // CHOIX PRESTATION
-  // ============================================================
+  /* ============================================================
+     CHOIX PRESTATION
+     ============================================================ */
 
   function chooseService(
     serviceName: string
   ) {
     setService(serviceName);
-
-    setOption("");
-
-    setBasePrice(null);
-    setPrice(null);
-
+    setOption("Aucune");
     setErr("");
   }
 
-  // ============================================================
-  // CHOIX OPTION
-  // ============================================================
+  /* ============================================================
+     CHOIX OPTION
+     ============================================================ */
 
   function chooseOption(
     optionName: string
   ) {
     setOption(optionName);
-
-    const currentService =
-      SERVICES.find(
-        (item) =>
-          item.name === service
-      );
-
-    const selectedOption =
-      currentService?.options.find(
-        (item) =>
-          item.name === optionName
-      );
-
-    setBasePrice(
-      selectedOption?.price ?? null
-    );
-
     setErr("");
   }
 
-  // ============================================================
-  // FALLBACK
-  // ============================================================
+  /* ============================================================
+     FALLBACK CRÉNEAUX
+     ============================================================ */
 
   function getFallbackSlots(
     selectedDate: string
@@ -313,30 +234,20 @@ export default function Booking() {
         `${selectedDate}T00:00:00`
       );
 
-    const day = d.getDay();
+    const day =
+      d.getDay();
 
-    if (day === 1 || day === 2) {
+    // Dimanche fermé
+    if (day === 0) {
       return [];
     }
 
-    let fallback: string[];
-
-    if (day === 6) {
-      fallback = [
-        "09:30",
-        "13:30",
-      ];
-    } else if (day === 0) {
-      fallback = [
-        "09:30",
-      ];
-    } else {
-      fallback = [
-        "09:30",
-        "13:30",
-        "17:30",
-      ];
-    }
+    const fallback = [
+      "10:00",
+      "13:00",
+      "16:00",
+      "19:00",
+    ];
 
     return fallback.map(
       (slotTime) => ({
@@ -346,16 +257,18 @@ export default function Booking() {
     );
   }
 
-  // ============================================================
-  // CHARGEMENT CRÉNEAUX
-  // ============================================================
+  /* ============================================================
+     CHARGEMENT DES CRÉNEAUX
+     ============================================================ */
 
   const loadSlots =
     useCallback(
       async (
         selectedDate: string
       ) => {
-        if (!selectedDate) return;
+        if (!selectedDate) {
+          return;
+        }
 
         setLoadingSlots(true);
 
@@ -366,8 +279,7 @@ export default function Booking() {
                 selectedDate
               )}&t=${Date.now()}`,
               {
-                cache:
-                  "no-store",
+                cache: "no-store",
               }
             );
 
@@ -443,12 +355,14 @@ export default function Booking() {
       []
     );
 
-  // ============================================================
-  // ACTUALISATION
-  // ============================================================
+  /* ============================================================
+     ACTUALISATION AUTOMATIQUE
+     ============================================================ */
 
   useEffect(() => {
-    if (!date) return;
+    if (!date) {
+      return;
+    }
 
     loadSlots(date);
 
@@ -485,12 +399,12 @@ export default function Booking() {
     loadSlots,
   ]);
 
-  // ============================================================
-  // RÉSERVATION
-  // ============================================================
+  /* ============================================================
+     RÉSERVATION
+     ============================================================ */
 
   async function go(
-    e: React.FormEvent<HTMLFormElement>
+    e: FormEvent<HTMLFormElement>
   ) {
     e.preventDefault();
 
@@ -500,23 +414,6 @@ export default function Booking() {
       setErr(
         "Choisis une prestation."
       );
-
-      return;
-    }
-
-    if (!option) {
-      setErr(
-        "Choisis une longueur ou une variante."
-      );
-
-      return;
-    }
-
-    if (price === null) {
-      setErr(
-        "Le prix n'a pas pu être déterminé."
-      );
-
       return;
     }
 
@@ -524,7 +421,6 @@ export default function Booking() {
       setErr(
         "Choisis une date."
       );
-
       return;
     }
 
@@ -532,7 +428,6 @@ export default function Booking() {
       setErr(
         "Choisis une heure."
       );
-
       return;
     }
 
@@ -540,7 +435,6 @@ export default function Booking() {
       setErr(
         "Indique ton prénom."
       );
-
       return;
     }
 
@@ -548,21 +442,30 @@ export default function Booking() {
       setErr(
         "Indique ton numéro de téléphone."
       );
+      return;
+    }
 
+    if (price === null) {
+      setErr(
+        "Le prix n'a pas pu être déterminé."
+      );
       return;
     }
 
     setProcessing(true);
 
     try {
+      /* ========================================================
+         VÉRIFICATION DU CRÉNEAU
+         ======================================================== */
+
       const checkResponse =
         await fetch(
           `/api/slots?date=${encodeURIComponent(
             date
           )}&t=${Date.now()}`,
           {
-            cache:
-              "no-store",
+            cache: "no-store",
           }
         );
 
@@ -573,8 +476,7 @@ export default function Booking() {
         const selectedSlot =
           freshSlots.find(
             (slot) =>
-              slot.time ===
-              time
+              slot.time === time
           );
 
         if (
@@ -592,10 +494,13 @@ export default function Booking() {
           );
 
           setProcessing(false);
-
           return;
         }
       }
+
+      /* ========================================================
+         CRÉATION RÉSERVATION
+         ======================================================== */
 
       const response =
         await fetch(
@@ -608,8 +513,7 @@ export default function Booking() {
                 "application/json",
             },
 
-            cache:
-              "no-store",
+            cache: "no-store",
 
             body:
               JSON.stringify({
@@ -642,7 +546,6 @@ export default function Booking() {
         );
 
         setProcessing(false);
-
         return;
       }
 
@@ -656,16 +559,16 @@ export default function Booking() {
         );
 
         setProcessing(false);
-
         return;
       }
 
       r.push(
-        "/booking/" +
-          data.id
+        `/booking/${data.id}`
       );
     } catch (error) {
-      console.error(error);
+      console.error(
+        error
+      );
 
       setErr(
         "Une erreur de connexion est survenue. Réessaie."
@@ -679,9 +582,9 @@ export default function Booking() {
     }
   }
 
-  // ============================================================
-  // AFFICHAGE
-  // ============================================================
+  /* ============================================================
+     AFFICHAGE
+     ============================================================ */
 
   return (
     <>
@@ -690,8 +593,8 @@ export default function Booking() {
           className="brand"
           href="/"
         >
-          Braid{" "}
-          <i>by joelle</i>
+          Louna{" "}
+          <i>Briot</i>
         </a>
 
         <Link href="/">
@@ -702,7 +605,12 @@ export default function Booking() {
       <section className="booking">
         <div className="container">
 
+          {/* ====================================================
+              TITRE
+          ==================================================== */}
+
           <div className="section-title">
+
             <p className="eyebrow">
               RÉSERVATION
             </p>
@@ -712,19 +620,23 @@ export default function Booking() {
             </h2>
 
             <p className="muted">
-              Choisis ta coiffure,
-              ta longueur et ton
+              Choisis ta prestation,
+              tes options et ton
               créneau.
             </p>
+
+            {/* ==================================================
+                RETROUVER UNE RÉSERVATION
+            ================================================== */}
 
             <div
               className="card"
               style={{
                 marginTop: 18,
-                textAlign:
-                  "center",
+                textAlign: "center",
               }}
             >
+
               <p
                 className="label"
                 style={{
@@ -762,8 +674,11 @@ export default function Booking() {
                 🔎 Retrouver ma
                 réservation →
               </Link>
+
             </div>
+
           </div>
+
 
           <form onSubmit={go}>
 
@@ -772,12 +687,14 @@ export default function Booking() {
             ================================================== */}
 
             <div className="card">
+
               <p className="label">
                 1. CHOISIS TA
                 PRESTATION
               </p>
 
               <div className="grid grid2">
+
                 {SERVICES.map(
                   (item) => (
                     <button
@@ -787,10 +704,12 @@ export default function Booking() {
                       type="button"
                       className={
                         "btn " +
-                        (service ===
-                        item.name
-                          ? "primary"
-                          : "secondary")
+                        (
+                          service ===
+                          item.name
+                            ? "primary"
+                            : "secondary"
+                        )
                       }
                       onClick={() =>
                         chooseService(
@@ -798,62 +717,39 @@ export default function Booking() {
                         )
                       }
                     >
-                      {item.name}
+
+                      <span>
+                        {item.name}
+                      </span>
+
+                      <span>
+                        {item.price} €
+                      </span>
+
                     </button>
                   )
                 )}
+
               </div>
 
-              <div
-                style={{
-                  marginTop: 18,
-                  padding:
-                    "16px 18px",
-                  borderRadius: 12,
-                  textAlign:
-                    "center",
-                  background:
-                    "rgba(255, 255, 255, 0.04)",
-                  border:
-                    "1px solid rgba(255, 255, 255, 0.12)",
-                }}
-              >
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 14,
-                    lineHeight: 1.6,
-                  }}
-                >
-                  Pour toute
-                  autre coiffure
-                  non présentée
-                  sur le site,
-                  <br />
-                  <strong>
-                    DM-moi directement
-                    pour en discuter.
-                  </strong>
-                </p>
-              </div>
             </div>
 
+
             {/* ==================================================
-                2 — LONGUEUR / VARIANTE
+                2 — OPTIONS NAIL ART
             ================================================== */}
 
-            {selectedService && (
+            {service && (
               <div
                 className="card"
                 style={{
                   marginTop: 18,
                 }}
               >
+
                 <p className="label">
-                  2. CHOISIS TA{" "}
-                  {service === "Jada Braid" || service === "Crochet"
-                    ? "VARIANTE"
-                    : "LONGUEUR"}
+                  2. CHOISIS TON
+                  NAIL ART
                 </p>
 
                 <p className="muted">
@@ -861,7 +757,8 @@ export default function Booking() {
                 </p>
 
                 <div className="grid">
-                  {selectedService.options.map(
+
+                  {NAIL_OPTIONS.map(
                     (item) => (
                       <button
                         key={
@@ -870,10 +767,12 @@ export default function Booking() {
                         type="button"
                         className={
                           "time " +
-                          (option ===
-                          item.name
-                            ? "chosen"
-                            : "")
+                          (
+                            option ===
+                            item.name
+                              ? "chosen"
+                              : ""
+                          )
                         }
                         onClick={() =>
                           chooseOption(
@@ -881,63 +780,71 @@ export default function Booking() {
                           )
                         }
                       >
+
                         <span>
-                          {
-                            item.name
-                          }
+                          {item.label}
                         </span>
 
                         <small>
-                          {
-                            item.price
-                          }{" "}
-                          €
+                          {item.price ===
+                          0
+                            ? "Inclus"
+                            : `+${item.price} €`}
                         </small>
+
                       </button>
                     )
                   )}
+
                 </div>
 
-                {service ===
-                  "Nattes collées" && (
-                  <div
+                {/* ==================================================
+                    DESIGN SUR DEVIS
+                ================================================== */}
+
+                <div
+                  style={{
+                    marginTop: 16,
+                    padding:
+                      "14px 18px",
+                    borderRadius: 12,
+                    background:
+                      "rgba(255, 255, 255, 0.04)",
+                    border:
+                      "1px solid rgba(255, 255, 255, 0.12)",
+                  }}
+                >
+
+                  <p
+                    className="muted"
                     style={{
-                      marginTop: 16,
-                      padding:
-                        "14px 18px",
-                      borderRadius: 12,
-                      background:
-                        "rgba(255, 255, 255, 0.04)",
-                      border:
-                        "1px solid rgba(255, 255, 255, 0.12)",
+                      margin: 0,
+                      fontSize: 13,
+                      lineHeight: 1.6,
                     }}
                   >
-                    <p
-                      className="muted"
-                      style={{
-                        margin: 0,
-                        fontSize: 13,
-                        lineHeight:
-                          1.6,
-                      }}
-                    >
-                      Le tarif est
-                      à partir de
-                      30 € et varie
-                      selon le motif
-                      souhaité.
-                    </p>
-                  </div>
-                )}
+                    <strong>
+                      Design personnalisé :
+                    </strong>{" "}
+                    sur devis.
+                    Pour un design
+                    particulier,
+                    contacte Louna
+                    directement avant
+                    de réserver.
+                  </p>
+
+                </div>
+
               </div>
             )}
+
 
             {/* ==================================================
                 3 — RÉCAPITULATIF
             ================================================== */}
 
             {service &&
-              option &&
               price !== null && (
                 <div
                   className="card"
@@ -945,6 +852,7 @@ export default function Booking() {
                     marginTop: 18,
                   }}
                 >
+
                   <p className="label">
                     3. RÉCAPITULATIF
                   </p>
@@ -960,7 +868,9 @@ export default function Booking() {
                         "center",
                     }}
                   >
+
                     <div>
+
                       <h3
                         style={{
                           marginBottom: 5,
@@ -970,8 +880,12 @@ export default function Booking() {
                       </h3>
 
                       <p className="muted">
-                        {option}
+                        {option ===
+                        "Aucune"
+                          ? "Sans option Nail Art"
+                          : option}
                       </p>
+
                     </div>
 
                     <div
@@ -980,6 +894,7 @@ export default function Booking() {
                           "right",
                       }}
                     >
+
                       <p
                         style={{
                           fontSize: 24,
@@ -987,10 +902,7 @@ export default function Booking() {
                           margin: 0,
                         }}
                       >
-                        {service ===
-                        "Nattes collées"
-                          ? "À partir de 30 €"
-                          : `${price} €`}
+                        {price} €
                       </p>
 
                       <p
@@ -1004,10 +916,14 @@ export default function Booking() {
                         {" "}
                         {DEPOSIT} €
                       </p>
+
                     </div>
+
                   </div>
+
                 </div>
               )}
+
 
             {/* ==================================================
                 4 — DATE + HEURE
@@ -1019,12 +935,19 @@ export default function Booking() {
                 marginTop: 18,
               }}
             >
+
+              {/* ==================================================
+                  DATE
+              ================================================== */}
+
               <div className="card">
+
                 <p className="label">
                   4. CHOISIS LA DATE
                 </p>
 
                 <div className="grid grid2">
+
                   {days.map(
                     (d) => (
                       <button
@@ -1032,10 +955,12 @@ export default function Booking() {
                         key={d.key}
                         className={
                           "btn " +
-                          (date ===
-                          d.key
-                            ? "primary"
-                            : "secondary")
+                          (
+                            date ===
+                            d.key
+                              ? "primary"
+                              : "secondary"
+                          )
                         }
                         onClick={() => {
                           setDate(
@@ -1051,10 +976,18 @@ export default function Booking() {
                       </button>
                     )
                   )}
+
                 </div>
+
               </div>
 
+
+              {/* ==================================================
+                  HEURE
+              ================================================== */}
+
               <div className="card">
+
                 <p className="label">
                   5. CHOISIS L'HEURE
                 </p>
@@ -1077,6 +1010,7 @@ export default function Booking() {
                   </p>
                 ) : (
                   <div className="grid">
+
                     {slots.map(
                       (s) => (
                         <button
@@ -1086,13 +1020,17 @@ export default function Booking() {
                           }
                           className={
                             "time " +
-                            (!s.available
-                              ? "busy "
-                              : "") +
-                            (time ===
-                            s.time
-                              ? "chosen"
-                              : "")
+                            (
+                              !s.available
+                                ? "busy "
+                                : ""
+                            ) +
+                            (
+                              time ===
+                              s.time
+                                ? "chosen"
+                                : ""
+                            )
                           }
                           key={
                             s.time
@@ -1105,6 +1043,7 @@ export default function Booking() {
                             setErr("");
                           }}
                         >
+
                           <span>
                             {s.time}
                           </span>
@@ -1114,35 +1053,45 @@ export default function Booking() {
                               ? "Disponible"
                               : "Complet"}
                           </small>
+
                         </button>
                       )
                     )}
+
                   </div>
                 )}
+
               </div>
+
             </div>
+
 
             {/* ==================================================
                 INSTAGRAM
             ================================================== */}
 
             <div className="ig">
-              <span>◎</span>
+
+              <span>
+                ◎
+              </span>
 
               <b>
-                Réalisations en
-                vidéo
+                Voir les
+                réalisations
               </b>
 
               <a
-                href="https://www.instagram.com/Braid_by_joelle/"
+                href="https://www.instagram.com/louna.briot/"
                 target="_blank"
                 rel="noreferrer"
               >
                 Voir sur
                 Instagram →
               </a>
+
             </div>
+
 
             {/* ==================================================
                 6 — INFORMATIONS
@@ -1154,6 +1103,7 @@ export default function Booking() {
                 marginTop: 18,
               }}
             >
+
               <p className="label">
                 6. TES INFORMATIONS
               </p>
@@ -1169,13 +1119,13 @@ export default function Booking() {
                     value={name}
                     onChange={(e) =>
                       setName(
-                        e.target
-                          .value
+                        e.target.value
                       )
                     }
                     placeholder="Ton prénom"
                   />
                 </label>
+
 
                 <label>
                   Téléphone *
@@ -1186,26 +1136,23 @@ export default function Booking() {
                     value={phone}
                     onChange={(e) =>
                       setPhone(
-                        e.target
-                          .value
+                        e.target.value
                       )
                     }
                     placeholder="06..."
                   />
                 </label>
 
+
                 <label>
                   Instagram
 
                   <input
                     className="input"
-                    value={
-                      instagram
-                    }
+                    value={instagram}
                     onChange={(e) =>
                       setInstagram(
-                        e.target
-                          .value
+                        e.target.value
                       )
                     }
                     placeholder="@toncompte"
@@ -1214,23 +1161,34 @@ export default function Booking() {
 
               </div>
 
+
+              {/* ==================================================
+                  ERREUR
+              ================================================== */}
+
               {err && (
                 <p className="danger">
                   {err}
                 </p>
               )}
 
+
+              {/* ==================================================
+                  RÉSUMÉ FINAL
+              ================================================== */}
+
               {service &&
-                option &&
                 price !== null &&
                 date &&
                 time && (
+
                   <div
                     className="card"
                     style={{
                       marginTop: 18,
                     }}
                   >
+
                     <p className="label">
                       RÉSUMÉ
                     </p>
@@ -1239,8 +1197,13 @@ export default function Booking() {
                       <b>
                         {service}
                       </b>
+
                       <br />
-                      {option}
+
+                      {option ===
+                      "Aucune"
+                        ? "Sans option Nail Art"
+                        : option}
                     </p>
 
                     <p>
@@ -1252,7 +1215,9 @@ export default function Booking() {
                             date
                         )?.label
                       }
+
                       <br />
+
                       🕐 {time}
                     </p>
 
@@ -1266,16 +1231,15 @@ export default function Booking() {
                           "space-between",
                       }}
                     >
+
                       <span>
                         Prestation
                       </span>
 
                       <b>
-                        {service ===
-                        "Nattes collées"
-                          ? "À partir de 30 €"
-                          : `${price} €`}
+                        {price} €
                       </b>
+
                     </div>
 
                     <div
@@ -1287,6 +1251,7 @@ export default function Booking() {
                         marginTop: 8,
                       }}
                     >
+
                       <span>
                         Acompte à
                         payer
@@ -1295,6 +1260,7 @@ export default function Booking() {
                       <b>
                         {DEPOSIT} €
                       </b>
+
                     </div>
 
                     <p
@@ -1309,10 +1275,12 @@ export default function Booking() {
                       après
                       vérification
                       de ton acompte
-                      par Joelle.
+                      par Louna.
                     </p>
+
                   </div>
                 )}
+
 
               {/* ==================================================
                   POLITIQUES
@@ -1330,6 +1298,7 @@ export default function Booking() {
                     "1px solid rgba(255, 255, 255, 0.12)",
                 }}
               >
+
                 <p
                   className="label"
                   style={{
@@ -1349,115 +1318,93 @@ export default function Booking() {
                     gap: 14,
                   }}
                 >
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 14,
-                      lineHeight:
-                        1.6,
-                    }}
-                  >
-                    <strong>
-                      Mèches :
-                    </strong>{" "}
-                    les mèches
-                    sont fournies
-                    à la demande.
-                  </p>
 
                   <p
                     style={{
                       margin: 0,
                       fontSize: 14,
-                      lineHeight:
-                        1.6,
-                    }}
-                  >
-                    <strong>
-                      Mèches
-                      apportées par
-                      la cliente :
-                    </strong>{" "}
-                    seules les
-                    mèches étirées
-                    sont acceptées.
-                  </p>
-
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 14,
-                      lineHeight:
-                        1.6,
+                      lineHeight: 1.6,
                     }}
                   >
                     <strong>
                       Retard :
                     </strong>{" "}
-                    en cas de
-                    retard, le
-                    rendez-vous
-                    est
-                    automatiquement
-                    annulé.
+                    merci de prévenir
+                    Louna en cas de
+                    retard afin de
+                    préserver
+                    l'organisation
+                    des rendez-vous.
                   </p>
 
                   <p
                     style={{
                       margin: 0,
                       fontSize: 14,
-                      lineHeight:
-                        1.6,
+                      lineHeight: 1.6,
                     }}
                   >
                     <strong>
                       Annulation :
                     </strong>{" "}
-                    le rendez-vous
-                    peut être annulé
-                    jusqu'à 48
-                    heures à
-                    l'avance.
+                    merci de prévenir
+                    Louna le plus tôt
+                    possible en cas
+                    d'empêchement.
                   </p>
 
                   <p
                     style={{
                       margin: 0,
                       fontSize: 14,
-                      lineHeight:
-                        1.6,
+                      lineHeight: 1.6,
                     }}
                   >
                     <strong>
                       Acompte :
                     </strong>{" "}
-                    l'acompte de
-                    {" "}
+                    l'acompte de{" "}
                     {DEPOSIT} €
-                    est non
-                    remboursable,
-                    y compris en
-                    cas d'annulation
-                    dans le délai
-                    autorisé.
+                    est demandé pour
+                    confirmer le
+                    rendez-vous.
                   </p>
+
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 14,
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    <strong>
+                      Nail Art :
+                    </strong>{" "}
+                    les designs
+                    personnalisés sont
+                    réalisés sur devis.
+                  </p>
+
                 </div>
+
               </div>
+
+
+              {/* ==================================================
+                  BOUTON
+              ================================================== */}
 
               <button
                 type="submit"
                 className="btn primary"
                 style={{
-                  width:
-                    "100%",
+                  width: "100%",
                   marginTop: 18,
                 }}
                 disabled={
                   processing ||
                   !service ||
-                  !option ||
-                  price ===
-                    null ||
+                  price === null ||
                   !date ||
                   !time ||
                   !name.trim() ||
@@ -1468,8 +1415,11 @@ export default function Booking() {
                   ? "Réservation..."
                   : "Réserver mon rendez-vous →"}
               </button>
+
             </div>
+
           </form>
+
         </div>
       </section>
     </>

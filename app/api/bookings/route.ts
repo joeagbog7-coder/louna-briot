@@ -7,89 +7,32 @@ import {
 import { parisLocalToDate } from "@/lib/datetime";
 import { z } from "zod";
 
+/* ==========================================================
+   TARIFS LOUNA BRIOT
+   ========================================================== */
+
 const PRICES = {
-  "Boho French Curl": {
-    Court: 55,
-    "Mi-dos": 65,
-    "Bas du dos": 75,
-    Fesses: 85,
-  },
-
-  "Jada Braid": {
-    Crochet: 50,
-    Tissage: 55,
-  },
-
-  "Fulani Braid": {
-    Épaules: 50,
-    "Mi-dos": 60,
-    "Bas du dos": 70,
-    Fesses: 80,
-  },
-
-  "Island Twist": {
-    Épaules: 50,
-    "Mi-dos": 60,
-    "Bas du dos": 70,
-    Fesses: 80,
-  },
-
-  "Faux Locs Crochet": {
-    Standard: 55,
-  },
-
-  "Invisible Locs": {
-    "Mi-dos": 60,
-    "Bas du dos": 65,
-  },
-
-  "Knotless Bouclés": {
-    Épaules: 50,
-    "Mi-dos": 60,
-    "Bas du dos": 70,
-    Fesses: 85,
-  },
-
-  "Boho Braid": {
-    Court: 50,
-    "Mi-dos": 60,
-    "Bas du dos": 70,
-    Fesses: 85,
-  },
-
-  "Knotess Braid": {
-    "Mi-dos": 60,
-    "Bas du dos": 70,
-  },
-
-  "Marley Twist": {
-    "Mi-dos": 55,
-    "Bas du dos": 65,
-    Fesses: 75,
-  },
-
-  "Vanille Afro Kinky": {
-    Court: 50,
-    "Mi-dos": 60,
-  },
-
-  "Natte collée": {
-    "À partir de": 30,
-  },
-
-  "Miracle Knots Braid": {
-    Standard: 60,
-  },
-
-  "Crochet": {
-    Standard: 40,
-  },
+  "Gel X / Pose américaine": 40,
+  "Gainage": 45,
+  "Semi-permanent": 35,
+  "Dépose seule": 20,
+  "Dépose + prestation": 15,
 } as const;
 
-const S = z.object({
-  date: z.string(),
 
-  time: z.string(),
+/* ==========================================================
+   VALIDATION
+   ========================================================== */
+
+const S = z.object({
+
+  date: z
+    .string()
+    .min(1),
+
+  time: z
+    .string()
+    .min(1),
 
   name: z
     .string()
@@ -109,20 +52,34 @@ const S = z.object({
 
   option: z
     .string()
-    .min(1),
+    .optional()
+    .default("Aucune"),
 });
+
+
+/* ==========================================================
+   POST
+   ========================================================== */
 
 export async function POST(
   req: NextRequest
 ) {
+
   try {
+
     const body =
       await req.json();
 
     const p =
       S.safeParse(body);
 
+
+    /* ======================================================
+       VALIDATION
+       ====================================================== */
+
     if (!p.success) {
+
       return NextResponse.json(
         {
           error:
@@ -132,7 +89,9 @@ export async function POST(
           status: 400,
         }
       );
+
     }
+
 
     const {
       date,
@@ -144,16 +103,19 @@ export async function POST(
       option,
     } = p.data;
 
-    // ==========================================================
-    // PRESTATION
-    // ==========================================================
 
-    const servicePrices =
+    /* ======================================================
+       PRESTATION
+       ====================================================== */
+
+    const price =
       PRICES[
         service as keyof typeof PRICES
       ];
 
-    if (!servicePrices) {
+
+    if (price === undefined) {
+
       return NextResponse.json(
         {
           error:
@@ -163,42 +125,26 @@ export async function POST(
           status: 400,
         }
       );
+
     }
 
-    // ==========================================================
-    // OPTION
-    // ==========================================================
 
-    const price =
-      servicePrices[
-        option as keyof typeof servicePrices
-      ];
-
-    if (price === undefined) {
-      return NextResponse.json(
-        {
-          error:
-            "Cette option n'est pas disponible pour cette prestation.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
-
-    // ==========================================================
-    // DATE + HEURE LOCALE PARIS
-    // ==========================================================
+    /* ======================================================
+       DATE + HEURE LOCALE PARIS
+       ====================================================== */
 
     let dt: Date;
 
     try {
+
       dt =
         parisLocalToDate(
           date,
           time
         );
+
     } catch {
+
       return NextResponse.json(
         {
           error:
@@ -208,11 +154,13 @@ export async function POST(
           status: 400,
         }
       );
+
     }
 
-    // ==========================================================
-    // DATE MINIMUM
-    // ==========================================================
+
+    /* ======================================================
+       DATE MINIMUM
+       ====================================================== */
 
     const firstBookingDate =
       parisLocalToDate(
@@ -220,9 +168,11 @@ export async function POST(
         "00:00"
       );
 
+
     if (
       dt < firstBookingDate
     ) {
+
       return NextResponse.json(
         {
           error:
@@ -232,14 +182,17 @@ export async function POST(
           status: 400,
         }
       );
+
     }
 
-    // ==========================================================
-    // VÉRIFICATION CRÉNEAU AUTORISÉ
-    // ==========================================================
+
+    /* ======================================================
+       CRÉNEAUX AUTORISÉS
+       ====================================================== */
 
     const allowedSlots =
       makeSlots(dt);
+
 
     const isAllowedTime =
       allowedSlots.some(
@@ -248,7 +201,9 @@ export async function POST(
           dt.getTime()
       );
 
+
     if (!isAllowedTime) {
+
       return NextResponse.json(
         {
           error:
@@ -258,15 +213,18 @@ export async function POST(
           status: 400,
         }
       );
+
     }
 
-    // ==========================================================
-    // CRÉNEAU PASSÉ
-    // ==========================================================
+
+    /* ======================================================
+       CRÉNEAU PASSÉ
+       ====================================================== */
 
     if (
       dt <= new Date()
     ) {
+
       return NextResponse.json(
         {
           error:
@@ -276,16 +234,20 @@ export async function POST(
           status: 409,
         }
       );
+
     }
 
-    // ==========================================================
-    // CRÉNEAU LIBRE
-    // ==========================================================
+
+    /* ======================================================
+       CRÉNEAU LIBRE
+       ====================================================== */
 
     const available =
       await isAvailable(dt);
 
+
     if (!available) {
+
       return NextResponse.json(
         {
           error:
@@ -295,11 +257,13 @@ export async function POST(
           status: 409,
         }
       );
+
     }
 
-    // ==========================================================
-    // DÉLAI DE PAIEMENT : 72H
-    // ==========================================================
+
+    /* ======================================================
+       DÉLAI DE PAIEMENT
+       ====================================================== */
 
     const paymentDeadline =
       new Date(
@@ -310,13 +274,27 @@ export async function POST(
             1000
       );
 
-    // ==========================================================
-    // CRÉATION DE LA RÉSERVATION
-    // ==========================================================
+
+    /* ======================================================
+       NOM DE LA PRESTATION
+       ====================================================== */
+
+    const serviceName =
+      option &&
+      option !== "Aucune"
+        ? `${service} — ${option}`
+        : service;
+
+
+    /* ======================================================
+       CRÉATION DE LA RÉSERVATION
+       ====================================================== */
 
     const booking =
       await prisma.booking.create({
+
         data: {
+
           customerName:
             name,
 
@@ -332,7 +310,7 @@ export async function POST(
             "PENDING_CONFIRMATION",
 
           service:
-            `${service} — ${option}`,
+            serviceName,
 
           agreedPrice:
             price,
@@ -363,19 +341,23 @@ export async function POST(
 
           customerConfirmedAt:
             null,
+
         },
+
       });
 
-    // ==========================================================
-    // RÉPONSE
-    // ==========================================================
+
+    /* ======================================================
+       RÉPONSE
+       ====================================================== */
 
     return NextResponse.json({
+
       id:
         booking.id,
 
       service:
-        `${service} — ${option}`,
+        serviceName,
 
       price,
 
@@ -387,12 +369,16 @@ export async function POST(
 
       paymentDeadlineHours:
         72,
+
     });
+
   } catch (error) {
+
     console.error(
       "Erreur réservation :",
       error
     );
+
 
     return NextResponse.json(
       {
@@ -403,5 +389,7 @@ export async function POST(
         status: 500,
       }
     );
+
   }
+
 }

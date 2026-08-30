@@ -126,11 +126,11 @@ export default function Client({
           }
 
           document.title =
-            "🔔 Nouvel acompte — Braid by Joelle";
+            "🔔 Nouvel acompte — Louna Briot";
 
           window.setTimeout(() => {
             document.title =
-              "Braid by Joelle — Admin";
+              "Louna Briot — Admin";
           }, 6000);
         }
 
@@ -303,7 +303,7 @@ export default function Client({
    * Actualisation des disponibilités.
    *
    * Toutes les 5 secondes comme les réservations,
-   * afin que Joelle voie rapidement un créneau
+   * afin que louna voie rapidement un créneau
    * passer de disponible à réservé.
    */
 
@@ -321,7 +321,7 @@ export default function Client({
   }, [loadAvailability]);
 
   /*
-   * Actualisation lorsque Joelle revient
+   * Actualisation lorsque Louna revient
    * sur l'onglet.
    */
 
